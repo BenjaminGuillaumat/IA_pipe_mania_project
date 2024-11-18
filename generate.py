@@ -3,6 +3,9 @@ from operator import truediv
 from typing import List, Tuple
 
 
+# TODO : mettre un modulo pour les rotation de pièces (exe: la croix n'a qu'une rotation donc modulo 4)
+
+
 # def generate_grid() -> list[list[tuple]]:
 #     """
 #     1: X
@@ -46,13 +49,32 @@ def generate_grid() -> list[list[tuple]]:
         [('V', 1, 0), ('r', 3, 0), ('V', 1, 0), ('r', 3, 0), ('L', 1, 0)],
     ]
 
+# Indice de 0 à 3 : position de la pièce. 4 éléments dans les sous-listes : haut,droite,bas,gauche
+# un 1 correspond à une ouverture, un 0 une fermeture
+#Ces listes correspondent aux case adjacentes à vérifier selon la rotation actuelle de la cellule
+
+
+piece_3 = [[1,1,0,0],[0,1,1,0],[0,0,1,1],[1,0,0,1]]
+piece_5 = [[1,0,1,0],[0,1,0,1]]
+piece_2 = [[1,1,1,1]]
+piece_1 = [[1,1,1,1]]
+piece_4 = [[0,0,1,0],[0,0,0,1],[1,0,0,0],[0,1,0,0]]
+piece_6 = [[1,1,0,1],[1,1,1,0],[0,1,1,1],[1,0,1,1]]
+
+
+
+def find_number_opening_cell(cell):
+
+
+
+def change_rotation(cell):
+    return (cell[0],random.randint(1,4),cell[2])
+
 def randomised_grid(grid):
-    map(map(random.randrange(0, 4) for (_,r,_) in l) for l in grid)
+    return [[change_rotation(cell) for cell in l] for l in grid]
 
 def is_close(cell) :
-    if cell[2] == 0:
-        return True
-    return False
+    return cell[2] == 0
 
 def is_terminal_state(state):
     return all(all(o == 0 for (_, _, o) in l) for l in state)
@@ -76,4 +98,4 @@ if __name__ == "__main__":
     grid_r = randomised_grid(grid)
     print(grid_r)
     state = is_terminal_state(grid)
-    print(f"State: {state}")
+    # print(f"State: {state}")
