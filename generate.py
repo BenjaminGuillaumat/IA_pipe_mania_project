@@ -78,8 +78,8 @@ def afficher_grille(grille):
 
 dico_ouverture_pieces = {
     0: [[0,0,0,0]],
-    1: [[1, 1, 1, 1]],
-    2: [[0,0,0,0]],
+    1: [[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1]],
+    2: [[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0]],
     3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]],
     4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]],
     5: [[1, 0, 1, 0], [0, 1, 0, 1]],
@@ -112,16 +112,20 @@ def maj_ouverture(grid):
                 piece_du_bas = grid[i + 1][j]  # vérifier bool du haut
                 piece_de_gauche = grid[i][j - 1]  # vérifier bool du droite
 
-                ouverture_piece_act = retourner_ouverture(piece_act[0], piece_act[1], 1)
+                ouverture_piece_act_haut = retourner_ouverture(piece_act[0], piece_act[1], 1)
+                ouverture_piece_act_droite = retourner_ouverture(piece_act[0], piece_act[1], 2)
+                ouverture_piece_act_bas = retourner_ouverture(piece_act[0], piece_act[1], 3)
+                ouverture_piece_act_gauche = retourner_ouverture(piece_act[0], piece_act[1], 4)
+
                 ouverture_piece_du_haut = retourner_ouverture(piece_du_haut[0], piece_du_haut[1], 3)
                 ouverture_piece_de_droite = retourner_ouverture(piece_de_droite[0], piece_de_droite[1], 4)
                 ouverture_piece_du_bas = retourner_ouverture(piece_du_bas[0], piece_du_bas[1], 1)
                 ouverture_piece_de_gauche = retourner_ouverture(piece_de_gauche[0], piece_de_gauche[1], 2)
 
-                nb_ouverture = (ouverture_piece_act ^ ouverture_piece_du_haut) + (
-                            ouverture_piece_act ^ ouverture_piece_de_droite) + (
-                                           ouverture_piece_act ^ ouverture_piece_du_bas) + (
-                                           ouverture_piece_act ^ ouverture_piece_de_gauche)
+                nb_ouverture = (ouverture_piece_act_haut ^ ouverture_piece_du_haut) + (
+                            ouverture_piece_act_droite ^ ouverture_piece_de_droite) + (
+                                           ouverture_piece_act_bas ^ ouverture_piece_du_bas) + (
+                                           ouverture_piece_act_gauche ^ ouverture_piece_de_gauche)
 
                 newgrid[i][j] = (grid[i][j][0], grid[i][j][1], nb_ouverture)
 
@@ -137,7 +141,7 @@ def change_rotation(cell):
 
 
 def randomised_grid(grid):
-    return [[change_rotation(cell) for cell in l] for l in grid]
+    return [[change_rotation(cell) if cell[0] != 0 else cell for cell in l]for l in grid]
 
 
 def is_close(cell):
@@ -145,7 +149,7 @@ def is_close(cell):
 
 
 def is_terminal_state(state):
-    return all(all(o == 0 for (_, _, o) in l) for l in state)
+    return all(all(o == 0 for (a, _, o) in l) for l in state)
 
 
 def create_tree_from_grid(grid: list[list[tuple]]):
@@ -178,7 +182,7 @@ if __name__ == "__main__":
     #     [(4,4,0),(6,4,0),(2,1,0)],
     #     [(2,1,0),(3,1,0),(5,2,0)]
     # ]
-    random.seed(20)
+    random.seed(19)
     grid = [
         [(0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)],
         [(0, 0, 0), (5, 2, 0), (3, 3, 0), (2, 1, 0), (0, 0, 0)],
@@ -187,6 +191,13 @@ if __name__ == "__main__":
         [(0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)],
     ]
 
+
+
     afficher_grille(grid)
-    afficher_grille(randomised_grid(maj_ouverture(grid)))
+    grid = randomised_grid(grid)
+    afficher_grille(grid)
+    grid = maj_ouverture(grid)
+    afficher_grille(grid)
+
+    print(retourner_ouverture(3, 3, 4))
 
