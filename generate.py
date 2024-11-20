@@ -64,7 +64,7 @@ piece_6 = [[1,1,0,1],[1,1,1,0],[0,1,1,1],[1,0,1,1]]
 
 
 def find_number_opening_cell(cell):
-
+    ...
 
 
 def change_rotation(cell):
