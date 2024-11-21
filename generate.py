@@ -77,13 +77,15 @@ def afficher_grille(grille):
 # Ces listes correspondent aux case adjacentes à vérifier selon la rotation actuelle de la cellule
 
 dico_ouverture_pieces = {
-    0: [[0,0,0,0]],
-    1: [[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1]],
-    2: [[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0]],
-    3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]],
-    4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]],
-    5: [[1, 0, 1, 0], [0, 1, 0, 1]],
-    6: [[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]]
+    0: [[0,0,0,0]], #padding
+    1: [[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1]], #piece 1
+    2: [[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0]], #piece 2
+    3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]], #piece 3
+    4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]], #piece 4
+    5: [[1, 0, 1, 0], [0, 1, 0, 1]], #piece 5
+    6: [[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]], #piece 6
+    7: [[0,1,0,0]], #enter
+    8: [[0,0,0,1]] #exit
 }
 
 
@@ -99,12 +101,13 @@ def retourner_ouverture(piece, rotation, direction_voulu):
 
 
 def maj_ouverture(grid):
-    newgrid = grid
-
+    newgrid = grid.copy()
     for i in range(len(grid)):  # Itération sur les indices des lignes
         for j in range(len(grid[i])):  # Itération sur les indices des colonnes
             # print(f"case[{i}][{j}] = {grid[i][j]}")
-            if grid[i][j][0] != 0:
+            current_cell_type = grid[i][j][0]
+            # if current_cell_type != 0:
+            if current_cell_type != 0 and current_cell_type != 7 and current_cell_type != 8:
 
                 piece_act = grid[i][j]
                 piece_du_haut = grid[i - 1][j]  # vérifier bool du bas
@@ -141,7 +144,7 @@ def change_rotation(cell):
 
 
 def randomised_grid(grid):
-    return [[change_rotation(cell) if cell[0] != 0 else cell for cell in l]for l in grid]
+    return [[change_rotation(cell) if cell[0] != 0 else cell for cell in l] for l in grid]
 
 
 def is_close(cell):
@@ -165,39 +168,32 @@ def solve_from_tree() -> list[tuple[tuple[int, int], int]]:
     :return: a list with all required operation to solve the problem
     [((x,y),r) for e in E]
     """
+    ...
 
+def create_padding(grid) -> list[list]:
+    open_cell = grid[0][0]
+    w, h = len(grid[0]), len(grid)
+    new_grid = [[(0,0,0) for _ in range(w + 2)] for _ in range(h + 2)]
+
+    for i in range(0, len(grid)):
+        for j in range(0, len(grid[0])):
+            new_grid[1][0] = (7,0,0)
+            new_grid[len(grid)][len(grid[0])+1] = (8, 0, 0)
+            new_grid[i+1][j+1] = grid[i][j]
+
+    return new_grid
 
 if __name__ == "__main__":
-    # grid = generate_grid()
-    # afficher_grille(grid)
-    # grid_r = randomised_grid(grid)
-    # print(grid_r)
-    # state = is_terminal_state(grid)
-    # print(f"State: {state}")
-    # maj_ouverture(grid)
-    # print(retourner_ouverture(6, 2, 4))
-
-    # grid = [
-    #     [(5,2,0),(3,3,0),(2,1,0)],
-    #     [(4,4,0),(6,4,0),(2,1,0)],
-    #     [(2,1,0),(3,1,0),(5,2,0)]
-    # ]
     random.seed(19)
-    grid = [
-        [(0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)],
-        [(0, 0, 0), (5, 2, 0), (3, 3, 0), (2, 1, 0), (0, 0, 0)],
-        [(0, 0, 0), (4, 4, 0), (6, 4, 0), (2, 1, 0), (0, 0, 0)],
-        [(0, 0, 0), (2, 1, 0), (3, 1, 0), (5, 2, 0), (0, 0, 0)],
-        [(0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)],
-    ]
+    # g = [
+    #     [(5,2,0), (3,3,0), (2,1,0)],
+    #     [(4,4,0), (6,4,0), (2,1,0)],
+    #     [(2,1,0), (3,1,0), (5,2,0)]
+    # ]
+    g = generate_grid()
+    
+    g = randomised_grid(g)
+    g = create_padding(g)
 
-
-
-    afficher_grille(grid)
-    grid = randomised_grid(grid)
-    afficher_grille(grid)
-    grid = maj_ouverture(grid)
-    afficher_grille(grid)
-
-    print(retourner_ouverture(3, 3, 4))
-
+    g = maj_ouverture(g)
+    afficher_grille(g)
