@@ -82,7 +82,7 @@ dico_ouverture_pieces = {
     2: [[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0]], #piece 2
     3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]], #piece 3
     4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]], #piece 4
-    5: [[1, 0, 1, 0], [0, 1, 0, 1]], #piece 5
+    5: [[1, 0, 1, 0], [0, 1, 0, 1],[1, 0, 1, 0], [0, 1, 0, 1]], #piece 5
     6: [[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]], #piece 6
     7: [[0,1,0,0]], #enter
     8: [[0,0,0,1]] #exit
@@ -171,7 +171,6 @@ def solve_from_tree() -> list[tuple[tuple[int, int], int]]:
     ...
 
 def create_padding(grid) -> list[list]:
-    open_cell = grid[0][0]
     w, h = len(grid[0]), len(grid)
     new_grid = [[(0,0,0) for _ in range(w + 2)] for _ in range(h + 2)]
 
@@ -184,16 +183,17 @@ def create_padding(grid) -> list[list]:
     return new_grid
 
 if __name__ == "__main__":
-    random.seed(19)
+    # random.seed(19)
     # g = [
     #     [(5,2,0), (3,3,0), (2,1,0)],
     #     [(4,4,0), (6,4,0), (2,1,0)],
     #     [(2,1,0), (3,1,0), (5,2,0)]
     # ]
     g = generate_grid()
-    
     g = randomised_grid(g)
+    
     g = create_padding(g)
+
 
     g = maj_ouverture(g)
     afficher_grille(g)
