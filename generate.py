@@ -63,11 +63,9 @@ def generate_grid() -> list[list[tuple]]:
     ]
 
 
-def afficher_grille(grille):
-    for ligne in grille:
-        # Affiche chaque tuple, aligné à droite sur 10 espaces
+def show_grid(grid):
+    for ligne in grid:
         print(" | ".join(f"{str(tuple_):<10}" for tuple_ in ligne))
-        # Ligne de séparation entre les lignes
         print("-" * (len(ligne) * 13 - 3))
     print("\n")
 
@@ -76,7 +74,7 @@ def afficher_grille(grille):
 # un 1 correspond à une ouverture, un 0 une fermeture
 # Ces listes correspondent aux case adjacentes à vérifier selon la rotation actuelle de la cellule
 
-dico_ouverture_pieces = {
+dict_pieces_openings = {
     0: [[0,0,0,0]], #padding
     1: [[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1],[1, 1, 1, 1]], #piece 1
     2: [[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0],[0, 0, 0, 0]], #piece 2
@@ -88,8 +86,20 @@ dico_ouverture_pieces = {
     8: [[0,0,0,1]] #exit
 }
 
+def get_t(cell):
+    """Get type of the cell"""
+    return cell[0]
 
-def retourner_ouverture(piece, rotation, direction_voulu):
+def get_r(cell):
+    """Get the rotation of the cell"""
+    return cell[1]
+
+def get_z(cell):
+    """Get the numbers of openings around the cell"""
+    return cell[2]
+
+
+def return_opening(piece, rotation, direction_voulu):
     """
 
     :param piece: Premier élément d'une cellule (exe "T" dans ("T",2,4))
@@ -97,42 +107,47 @@ def retourner_ouverture(piece, rotation, direction_voulu):
     :param direction_voulu: 1 pour haut, 2 pour droite, 3 pour bas, 4 pour gauche
     :return: 1 si ouvert, 0 si fermé
     """
-    return dico_ouverture_pieces[piece][rotation - 1][direction_voulu - 1]
+    return dict_pieces_openings[piece][rotation - 1][direction_voulu - 1]
 
 
-def maj_ouverture(grid):
+def update_openings(grid):
+    """
+    Update the z component of a cell: z :: int (number of openings)
+    """
     newgrid = grid.copy()
     for i in range(len(grid)):  # Itération sur les indices des lignes
         for j in range(len(grid[i])):  # Itération sur les indices des colonnes
-            # print(f"case[{i}][{j}] = {grid[i][j]}")
-            current_cell_type = grid[i][j][0]
-            # if current_cell_type != 0:
-            if current_cell_type != 0 and current_cell_type != 7 and current_cell_type != 8:
+            current_cell = grid[i][j]
+            current_cell_t = get_t(current_cell)
+            current_cell_r = get_r(current_cell)
+            if current_cell_t != 0 and current_cell_t != 7 and current_cell_t != 8:
 
-                piece_act = grid[i][j]
-                piece_du_haut = grid[i - 1][j]  # vérifier bool du bas
-                piece_de_droite = grid[i][j + 1]  # vérifier bool de gauche
-                piece_du_bas = grid[i + 1][j]  # vérifier bool du haut
-                piece_de_gauche = grid[i][j - 1]  # vérifier bool du droite
+                top_cell = grid[i - 1][j]  # vérifier bool du bas
+                right_cell = grid[i][j + 1]  # vérifier bool de gauche
+                bottom_cell = grid[i + 1][j]  # vérifier bool du haut
+                left_cell = grid[i][j - 1]  # vérifier bool du droite
 
-                ouverture_piece_act_haut = retourner_ouverture(piece_act[0], piece_act[1], 1)
-                ouverture_piece_act_droite = retourner_ouverture(piece_act[0], piece_act[1], 2)
-                ouverture_piece_act_bas = retourner_ouverture(piece_act[0], piece_act[1], 3)
-                ouverture_piece_act_gauche = retourner_ouverture(piece_act[0], piece_act[1], 4)
+                # Ouverture   _    de quelle face    _    de quelle cellule
+                opening_top_face_current_cell = return_opening(current_cell_t, current_cell_r, 1)
+                opening_right_face_current_cell = return_opening(current_cell_t, current_cell_r, 2)
+                opening_bottom_face_current_cell = return_opening(current_cell_t, current_cell_r, 3)
+                opening_left_face_current_cell = return_opening(current_cell_t, current_cell_r, 4)
 
-                ouverture_piece_du_haut = retourner_ouverture(piece_du_haut[0], piece_du_haut[1], 3)
-                ouverture_piece_de_droite = retourner_ouverture(piece_de_droite[0], piece_de_droite[1], 4)
-                ouverture_piece_du_bas = retourner_ouverture(piece_du_bas[0], piece_du_bas[1], 1)
-                ouverture_piece_de_gauche = retourner_ouverture(piece_de_gauche[0], piece_de_gauche[1], 2)
+                opening_bottom_face_top_cell = return_opening(get_t(top_cell), get_r(top_cell), 3)
+                opening_left_face_right_cell = return_opening(get_t(right_cell), get_r(right_cell), 4)
+                opening_top_face_bottom_cell = return_opening(get_t(bottom_cell), get_r(bottom_cell), 1)
+                opening_right_face_left_cell = return_opening(get_t(left_cell), get_r(left_cell), 2)
 
-                nb_ouverture = (ouverture_piece_act_haut ^ ouverture_piece_du_haut) + (
-                            ouverture_piece_act_droite ^ ouverture_piece_de_droite) + (
-                                           ouverture_piece_act_bas ^ ouverture_piece_du_bas) + (
-                                           ouverture_piece_act_gauche ^ ouverture_piece_de_gauche)
+                nb_openings = (opening_top_face_current_cell ^ opening_bottom_face_top_cell) + (
+                            opening_right_face_current_cell ^ opening_left_face_right_cell) + (
+                                           opening_bottom_face_current_cell ^ opening_top_face_bottom_cell) + (
+                                           opening_left_face_current_cell ^ opening_right_face_left_cell)
 
-                newgrid[i][j] = (grid[i][j][0], grid[i][j][1], nb_ouverture)
+                newgrid[i][j] = (get_t(current_cell), get_r(current_cell), nb_openings)
 
     return newgrid
+
+
 
 
 def find_number_opening_cell(cell):
@@ -140,7 +155,7 @@ def find_number_opening_cell(cell):
 
 
 def change_rotation(cell):
-    return (cell[0], random.randint(1, 4), cell[2])
+    return (get_t(cell), random.randint(1, 4), get_z(cell))
 
 
 def randomised_grid(grid):
@@ -148,7 +163,7 @@ def randomised_grid(grid):
 
 
 def is_close(cell):
-    return cell[2] == 0
+    return get_z(cell) == 0
 
 
 def is_terminal_state(state):
@@ -183,17 +198,16 @@ def create_padding(grid) -> list[list]:
     return new_grid
 
 if __name__ == "__main__":
-    # random.seed(19)
-    # g = [
-    #     [(5,2,0), (3,3,0), (2,1,0)],
-    #     [(4,4,0), (6,4,0), (2,1,0)],
-    #     [(2,1,0), (3,1,0), (5,2,0)]
-    # ]
-    g = generate_grid()
+    random.seed(19)
+    g = [
+        [(5,2,0), (3,3,0), (2,1,0)],
+        [(4,4,0), (6,4,0), (2,1,0)],
+        [(2,1,0), (3,1,0), (5,2,0)]
+    ]
+    # g = generate_grid()
     g = randomised_grid(g)
     
     g = create_padding(g)
 
-
-    g = maj_ouverture(g)
-    afficher_grille(g)
+    g = update_openings(g)
+    show_grid(g)
