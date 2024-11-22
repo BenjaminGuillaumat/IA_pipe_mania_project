@@ -67,14 +67,21 @@ def update_openings(grid: Grid) -> Grid:
             rotation = get_rotation(cell)
 
             if piece not in (0, 7, 8):  # Ignorer padding, entrée, sortie
-                openings = [
+                openings_current_cell = [
                     return_opening(piece, rotation, 1),  # Haut
                     return_opening(piece, rotation, 2),  # Droite
                     return_opening(piece, rotation, 3),  # Bas
                     return_opening(piece, rotation, 4)   # Gauche
                 ]
 
-                neighbors = [
+                # openings_adjacent_cell = [
+                #     return_opening(get_t(top_cell), get_r(top_cell), 3),
+                #     return_opening(get_t(right_cell), get_r(right_cell), 4),
+                #     return_opening(get_t(bottom_cell), get_r(bottom_cell), 1),
+                #     return_opening(get_t(left_cell), get_r(left_cell), 2)
+                # ]
+
+                adjacent_cell = [
                     grid[i - 1][j],  # Haut
                     grid[i][j + 1],  # Droite
                     grid[i + 1][j],  # Bas
@@ -82,9 +89,9 @@ def update_openings(grid: Grid) -> Grid:
                 ]
 
                 # Calcul des ouvertures incompatibles
-                incompatible_openings = sum(
-                    openings[dir] ^ return_opening(get_type(neighbors[dir]), get_rotation(neighbors[dir]), (dir + 2) % 4 + 1)
-                    for dir in range(4)
+                openings = sum(
+                    openings_current_cell[direction] ^ return_opening(get_type(adjacent_cell[direction]), get_rotation(adjacent_cell[direction]), (direction + 2) % 4 + 1) # a revoir
+                    for direction in range(4)
                 )
 
                 # opening_bottom_face_top_cell = return_opening(get_t(top_cell), get_r(top_cell), 3)
@@ -99,7 +106,7 @@ def update_openings(grid: Grid) -> Grid:
                 #                         opening_left_face_current_cell ^ opening_right_face_left_cell)
 
 
-                updated_grid[i][j] = (piece, rotation, incompatible_openings)
+                updated_grid[i][j] = (piece, rotation, openings)
 
     return updated_grid
 
