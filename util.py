@@ -32,3 +32,7 @@ def get_openings(cell: Cell) -> int:
 def return_opening(piece: int, rotation: int, direction: int) -> int:
     """ Retourne l'état d'ouverture (1 ou 0) pour une pièce donnée """
     return PIECE_OPENINGS[piece][rotation][direction]
+
+def get_size(grid: Grid) -> tuple[int, int]:
+    """ Retourne un tuple nb_lignes, nb_colonnes """
+    return (len(grid), len(grid[0]))

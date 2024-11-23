@@ -1,4 +1,5 @@
-from util import PIECE_OPENINGS, Grid, Cell, get_rotation, get_type, return_opening
+import math
+from util import PIECE_OPENINGS, Grid, Cell, get_openings, get_rotation, get_size, get_type, return_opening
 
 
 def update_openings(grid: Grid) -> Grid:
@@ -47,3 +48,30 @@ def update_openings(grid: Grid) -> Grid:
 def is_terminal_state(grid: Grid) -> bool:
     """ Vérifie si un état est terminal (problème résolu) ou non """
     return all(cell[2] == 0 for row in grid for cell in row) #Vérifie si toutes les cellules de la grille ont 0 ouvertures
+
+def _find_indices(grid: Grid, p):
+    nb_l, nb_c = get_size(grid)
+    row = p // nb_c
+    col = p % nb_c
+    if 0 <= row < nb_l and 0 <= col < nb_c:
+        return (row, col)
+    raise ValueError(f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
+
+# Transition  = Tuple[Description, State, Cost]
+def successors_of(grid: Grid, p: int) -> list[Grid]:
+    """
+    Donne les prochaines grilles à visiter
+    p: profondeur actuel dans l'arbre
+    """
+    s = set([0, 1, 2, 3])
+    successors = []
+    i, j = _find_indices(grid, p)
+    c: Cell = grid[i][j]
+    current_r = get_rotation(c)
+    current_type = get_type(c)
+    current_opening = get_openings(c)
+    successors.append(c)
+    new_rotations = s.difference([current_r])
+    for r in new_rotations:
+        successors.append((current_type, r, current_opening))
+    return successors
