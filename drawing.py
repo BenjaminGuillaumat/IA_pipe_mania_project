@@ -2,17 +2,17 @@ import tkinter as tk
 from PIL import Image, ImageTk  # Nécessaire pour la rotation des images
 
 # Taille des cellules dans l'interface
-CELL_SIZE = 150
+CELL_SIZE = 50
 
 # Dictionnaire pour stocker les images et leurs rotations
 PIECE_IMAGES = {}
 
 
-def load_images():
+def _load_images():
     """Charge les images pour les pièces et leurs rotations."""
     for i in range(1, 9):  # Les pièces sont numérotées de 1 à 8
         # Charger l'image originale avec Pillow
-        image = Image.open(f"piece_{i}.png").resize((CELL_SIZE, CELL_SIZE), Image.Resampling.LANCZOS)
+        image = Image.open(f"./assets/piece_{i}.png").resize((CELL_SIZE, CELL_SIZE), Image.Resampling.LANCZOS)
 
         # Générer les rotations et les stocker dans le dictionnaire
         PIECE_IMAGES[i] = {
@@ -23,7 +23,7 @@ def load_images():
         }
 
 
-def draw_grid(canvas, grid):
+def _draw_grid(canvas, grid):
     """Dessine la grille de jeu sur le canevas."""
     canvas.delete("all")  # Effacer l'ancien contenu
     rows, cols = len(grid), len(grid[0])
@@ -47,9 +47,9 @@ def draw_grid(canvas, grid):
                 )
 
 
-def update_interface(grid, canvas):
+def _update_interface(grid, canvas):
     """Met à jour l'interface graphique avec la grille actuelle."""
-    draw_grid(canvas, grid)
+    _draw_grid(canvas, grid)
 
 
 def draw(grid):
@@ -58,7 +58,7 @@ def draw(grid):
     root.title("Jeu de Tuyauterie")
 
     # Charger les images avant d'afficher l'interface
-    load_images()
+    _load_images()
 
     # Dimensions de la grille
     rows, cols = len(grid), len(grid[0])
@@ -69,7 +69,7 @@ def draw(grid):
     canvas.pack()
 
     # Afficher la grille initiale
-    update_interface(grid, canvas)
+    _update_interface(grid, canvas)
 
     # Lancer la boucle principale
     root.mainloop()

@@ -1,5 +1,10 @@
 # Projet IA - implementation
 
+# Installation
+```
+sudo apt-get install python3-tk python3-pil python3-pil.imagetk
+```
+
 # Implementation
 - [ ] Write a function that, given a board size, generate a starting game position. Make sure that the
 problem has at least one solution.
