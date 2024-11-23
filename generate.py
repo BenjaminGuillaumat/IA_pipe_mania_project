@@ -2,6 +2,7 @@ import random
 from typing import List, Tuple
 import tkinter as tk
 from PIL import Image, ImageTk
+import time
 
 #########################################################
 ############### DEFINITIONS DES VARIABLES ###############
@@ -29,7 +30,7 @@ PIECE_OPENINGS = {
 ################## INTERFACE GRAPHIQUE ####################
 ###########################################################
 
-CELL_SIZE = 100
+CELL_SIZE = 50
 
 PIECE_IMAGES = {}
 
@@ -302,32 +303,30 @@ if __name__ == "__main__":
         [(2, 0, 0), (3, 0, 0), (5, 1, 0)]
     ]
 
-    print(is_terminal_state(initial_grid))
+    # print(is_terminal_state(initial_grid))
 
-    # initial_grid = generate_grid_manually()
-    # grid = randomize_grid(initial_grid)
-    # grid = create_padding(grid)
+    start = time.time()
+
+    grid = generate_grid_randomly(20, 20)
+    # grid = randomize_grid(grid)
+
+    print(time.time() - start)
+
+    # show_grid(grid)
+    draw(grid)
+    #
+    # print(is_terminal_state(grid))
+    #
+    # grid = randomize_grid(grid)
+    # show_grid(grid)
+    # # draw(grid)
+    #
+    # print(is_terminal_state(grid))
+    #
     # grid = update_openings(grid)
     # show_grid(grid)
-    # draw(grid)
-
-
-    grid = generate_grid_randomly(5,10)
-    show_grid(grid)
-    draw(grid)
-
-    print(is_terminal_state(grid))
-
-    grid = randomize_grid(grid)
-    show_grid(grid)
-    # draw(grid)
-
-    print(is_terminal_state(grid))
-
-    grid = update_openings(grid)
-    show_grid(grid)
-
-    print(is_terminal_state(grid))
+    #
+    # print(is_terminal_state(grid))
 
 
     # show_grid(grid)
