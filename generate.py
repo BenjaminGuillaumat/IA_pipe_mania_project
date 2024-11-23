@@ -3,18 +3,18 @@ from typing import List, Tuple
 import tkinter as tk
 from PIL import Image, ImageTk
 
-
+###########################################################
 ################## INTERFACE GRAPHIQUE ####################
+###########################################################
 
-CELL_SIZE = 150
+CELL_SIZE = 100
 
 PIECE_IMAGES = {}
 
 def load_images():
-    """Charge les images des pièces et leurs rotations possibles"""
+    """ Charge les images des pièces et leurs rotations possibles """
     for i in range(0, 9):
-
-        image = Image.open(f"assets\piece_{i}.png").resize((CELL_SIZE, CELL_SIZE), Image.Resampling.LANCZOS)
+        image = Image.open(f"assets\\piece_{i}.png").resize((CELL_SIZE, CELL_SIZE), Image.Resampling.LANCZOS)
 
         PIECE_IMAGES[i] = {
             0: ImageTk.PhotoImage(image),  # rotation de 0° (image de base)
@@ -69,7 +69,11 @@ def draw(grid):
 
     root.mainloop() # Lancer la boucle principale
 
-############################################################
+
+#########################################################
+############### DEFINITIONS DES VARIABLES ###############
+#########################################################
+
 
 # Définitions de type pour une meilleure lisibilité
 Grid = List[List[Tuple[int, int, int]]]
@@ -88,6 +92,23 @@ PIECE_OPENINGS = {
     8: [[0, 0, 0, 1]],  # Sortie
 }
 
+
+#######################################################################
+############### AFFICHAGE D'UNE GRILLE DANS LE TERMINAL ###############
+#######################################################################
+
+def show_grid(grid: Grid) -> None:
+    """ Affiche la grille de manière plus 'lisible' dans le terminal """
+    for row in grid:
+        print(" | ".join(f"{str(cell):<10}" for cell in row))
+        print("-" * (len(row) * 13 - 3))
+    print("\n")
+
+
+#######################################
+############### GETTERS ###############
+#######################################
+
 def get_type(cell: Cell) -> int:
     """ Permet de récupérer le type d'une pièce """
     return cell[0]
@@ -100,6 +121,11 @@ def get_openings(cell: Cell) -> int:
     """ Permet de récupérer le nombre d'ouvertures d'une pièce """
     return cell[2]
 
+
+#########################################
+############### FONCTIONS ###############
+#########################################
+
 def return_opening(piece: int, rotation: int, direction: int) -> int:
     """ Retourne l'état d'ouverture (1 ou 0) pour une pièce donnée """
     return PIECE_OPENINGS[piece][rotation][direction]
@@ -110,7 +136,7 @@ def generate_random_rotation(cell: Cell) -> Cell:
 
 def randomize_grid(grid: Grid) -> Grid:
     """ Applique une rotation aléatoire à toutes les cellules """
-    return [[generate_random_rotation(cell) for cell in row] for row in grid]
+    return [[cell if get_type(cell) in (0,7,8) else generate_random_rotation(cell) for cell in row] for row in grid]
 
 def create_padding(grid: Grid) -> Grid:
     """ Ajoute une bordure tout autour de la grille """
@@ -171,15 +197,52 @@ def update_openings(grid: Grid) -> Grid:
 
     return updated_grid
 
-def show_grid(grid: Grid) -> None:
-    """ Affiche la grille de manière plus 'lisible' dans le terminal """
-    for row in grid:
-        print(" | ".join(f"{str(cell):<10}" for cell in row))
-        print("-" * (len(row) * 13 - 3))
-    print("\n")
+def generate_possible_cell(haut, droite, bas, gauche) -> Cell:
+    """
+    Renvoie une cellule possible (aléatoirement) en prenant en compte ces cellules adjacentes
+    Si une des cellule adjacente n'est pas encore défini (None), alors il n'y a pas de contraintes d'ouverture ou de fermeture sur le côté concerné
+    """
+    adjacent_cells = [haut, droite, bas, gauche]
 
-def generate_grid() -> list[list[tuple]]:
-    """ Retourne une grille d'un problème résolu """
+    while True:
+        piece = random.randint(1, 6)
+        rotation = random.randint(0, 3)
+
+        openings_current_cell = [
+            return_opening(piece, rotation, 0),  # Haut
+            return_opening(piece, rotation, 1),  # Droite
+            return_opening(piece, rotation, 2),  # Bas
+            return_opening(piece, rotation, 3)   # Gauche
+        ]
+
+        valid = True  # Cas d'arrêt. Quand ça reste à True après les 4 tours de boucle, alors on à notre pièce valide et on retourne la piece.
+
+        for direction in range(4): # On regarde les ouverture sur les 4 faces de la cellule
+            adjacent_cell = adjacent_cells[direction]
+
+            if adjacent_cell is None: # Si on à une cellule adjacente "None", alors on accepte 1 ou 0 (ouvert ou fermé) pour ce côté (ça n'a pas d'importance)
+                continue
+
+            # Si on à une cellule adjacente différente de None, alors on vérifie que le côté est bien fermé (=0)
+            opening = openings_current_cell[direction] ^ return_opening(
+                get_type(adjacent_cell),
+                get_rotation(adjacent_cell),
+                (direction + 2) % 4)
+
+            if opening != 0: # Si le côté est ouvert (!=0) alors la pièce n'est pas bonne et on va essayer avec une autre pièce dans une autre position
+                valid = False
+                break
+
+        if valid: # Si on a une pièce valide on la retourne
+            return (piece, rotation, 0)
+
+
+##############################################################
+############### GENERATION DE GRILLES RESOLUES ###############
+##############################################################
+
+def generate_grid_manually() -> list[list[tuple]]:
+    """ Retourne une grille d'un problème écrit à la main """
 
     ##### GRILLES PROBLEME NON RESOLU (gauche sujet) #####
 
@@ -201,6 +264,31 @@ def generate_grid() -> list[list[tuple]]:
         [(2, 1, 0), (4, 3, 0), (2, 1, 0), (4, 3, 0), (3, 1, 0)],
     ]
 
+def generate_grid_randomly(rows,columns):
+    """ Retourne une grille résolu de taille rows * columns aléatoire """
+
+    # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
+    random_grid_with_padding = create_padding([[None for _ in range(columns)] for _ in range(rows)])
+
+    for i in range(1,rows+1):
+        for j in range(1,columns+1):
+
+            adjacent_cell = [
+                random_grid_with_padding[i - 1][j],  # Haut
+                random_grid_with_padding[i][j + 1],  # Droite
+                random_grid_with_padding[i + 1][j],  # Bas
+                random_grid_with_padding[i][j - 1]  # Gauche
+            ]
+
+            # Pour chaque cellule non remplie, on la remplie avec une pièce aléatoire mais qui vérifie les conditions de fermeture en fonction de ces cellules adjacentes
+            random_grid_with_padding[i][j] = generate_possible_cell(adjacent_cell[0],adjacent_cell[1],adjacent_cell[2],adjacent_cell[3])
+
+    return random_grid_with_padding
+
+
+#####################################
+############### TESTS ###############
+#####################################
 
 
 if __name__ == "__main__":
@@ -212,11 +300,27 @@ if __name__ == "__main__":
         [(2, 0, 0), (3, 0, 0), (5, 1, 0)]
     ]
 
-    # initial_grid = generate_grid()
-    grid = randomize_grid(initial_grid)
-    grid = create_padding(grid)
-    grid = update_openings(grid)
+    # initial_grid = generate_grid_manually()
+    # grid = randomize_grid(initial_grid)
+    # grid = create_padding(grid)
+    # grid = update_openings(grid)
+    # show_grid(grid)
+    # draw(grid)
+
+
+    grid = generate_grid_randomly(5,10)
     show_grid(grid)
     draw(grid)
+
+    grid = randomize_grid(grid)
+    show_grid(grid)
+    draw(grid)
+
+    grid = update_openings(grid)
+    show_grid(grid)
+
+    # show_grid(grid)
+
+
 
 
