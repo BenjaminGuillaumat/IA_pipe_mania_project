@@ -3,6 +3,28 @@ from typing import List, Tuple
 import tkinter as tk
 from PIL import Image, ImageTk
 
+#########################################################
+############### DEFINITIONS DES VARIABLES ###############
+#########################################################
+
+
+# Définitions de type pour une meilleure lisibilité
+Grid = List[List[Tuple[int, int, int]]]
+Cell = Tuple[int, int, int]
+
+# Dictionnaire des ouvertures des pièces
+PIECE_OPENINGS = {
+    0: [[0, 0, 0, 0]],  # Padding
+    1: [[1, 1, 1, 1]] * 4,  # Pièce 1 (identique sous toutes les rotations)
+    2: [[0, 0, 0, 0]] * 4,  # Pièce 2 (aucune ouverture)
+    3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]],  # Pièce 3
+    4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]],  # Pièce 4
+    5: [[1, 0, 1, 0], [0, 1, 0, 1]] * 2,  # Pièce 5
+    6: [[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]],  # Pièce 6
+    7: [[0, 1, 0, 0]],  # Entrée
+    8: [[0, 0, 0, 1]],  # Sortie
+}
+
 ###########################################################
 ################## INTERFACE GRAPHIQUE ####################
 ###########################################################
@@ -23,7 +45,7 @@ def load_images():
             3: ImageTk.PhotoImage(image.rotate(-270, expand=True))  # rotation de 270°
         }
 
-def draw_grid(canvas, grid):
+def draw_grid(canvas, grid: Grid):
     """ Dessine la grille de jeu sur le canevas """
     canvas.delete("all")  # Efface l'ancien contenu
     rows, cols = len(grid), len(grid[0])
@@ -47,12 +69,12 @@ def draw_grid(canvas, grid):
                 )
 
 
-def update_interface(grid, canvas):
+def update_interface(grid: Grid, canvas):
     """ Met à jour l'interface graphique avec la grille actuelle """
     draw_grid(canvas, grid)
 
 
-def draw(grid):
+def draw(grid: Grid):
     """ Programme principal pour afficher l'interface graphique de notre problème"""
     root = tk.Tk()
     root.title("Graphical interface - the connection game - Florian Mauberger, Benjamin Guillaumat-Tailliet")
@@ -68,29 +90,6 @@ def draw(grid):
     update_interface(grid, canvas) # Afficher la grille initiale
 
     root.mainloop() # Lancer la boucle principale
-
-
-#########################################################
-############### DEFINITIONS DES VARIABLES ###############
-#########################################################
-
-
-# Définitions de type pour une meilleure lisibilité
-Grid = List[List[Tuple[int, int, int]]]
-Cell = Tuple[int, int, int]
-
-# Dictionnaire des ouvertures des pièces
-PIECE_OPENINGS = {
-    0: [[0, 0, 0, 0]],  # Padding
-    1: [[1, 1, 1, 1]] * 4,  # Pièce 1 (identique sous toutes les rotations)
-    2: [[0, 0, 0, 0]] * 4,  # Pièce 2 (aucune ouverture)
-    3: [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]],  # Pièce 3
-    4: [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]],  # Pièce 4
-    5: [[1, 0, 1, 0], [0, 1, 0, 1]] * 2,  # Pièce 5
-    6: [[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]],  # Pièce 6
-    7: [[0, 1, 0, 0]],  # Entrée
-    8: [[0, 0, 0, 1]],  # Sortie
-}
 
 
 #######################################################################
@@ -197,7 +196,7 @@ def update_openings(grid: Grid) -> Grid:
 
     return updated_grid
 
-def generate_possible_cell(haut, droite, bas, gauche) -> Cell:
+def generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -> Cell:
     """
     Renvoie une cellule possible (aléatoirement) en prenant en compte ces cellules adjacentes
     Si une des cellule adjacente n'est pas encore défini (None), alors il n'y a pas de contraintes d'ouverture ou de fermeture sur le côté concerné
@@ -236,12 +235,15 @@ def generate_possible_cell(haut, droite, bas, gauche) -> Cell:
         if valid: # Si on a une pièce valide on la retourne
             return (piece, rotation, 0)
 
+def is_terminal_state(grid: Grid) -> bool:
+    """ Vérifie si un état est terminal (problème résolu) ou non """
+    return all(cell[2] == 0 for row in grid for cell in row) #Vérifie si toutes les cellules de la grille ont 0 ouvertures
 
 ##############################################################
 ############### GENERATION DE GRILLES RESOLUES ###############
 ##############################################################
 
-def generate_grid_manually() -> list[list[tuple]]:
+def generate_grid_manually() -> Grid:
     """ Retourne une grille d'un problème écrit à la main """
 
     ##### GRILLES PROBLEME NON RESOLU (gauche sujet) #####
@@ -264,7 +266,7 @@ def generate_grid_manually() -> list[list[tuple]]:
         [(2, 1, 0), (4, 3, 0), (2, 1, 0), (4, 3, 0), (3, 1, 0)],
     ]
 
-def generate_grid_randomly(rows,columns):
+def generate_grid_randomly(rows: int,columns: int) -> Grid:
     """ Retourne une grille résolu de taille rows * columns aléatoire """
 
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
@@ -300,6 +302,8 @@ if __name__ == "__main__":
         [(2, 0, 0), (3, 0, 0), (5, 1, 0)]
     ]
 
+    print(is_terminal_state(initial_grid))
+
     # initial_grid = generate_grid_manually()
     # grid = randomize_grid(initial_grid)
     # grid = create_padding(grid)
@@ -312,12 +316,19 @@ if __name__ == "__main__":
     show_grid(grid)
     draw(grid)
 
+    print(is_terminal_state(grid))
+
     grid = randomize_grid(grid)
     show_grid(grid)
-    draw(grid)
+    # draw(grid)
+
+    print(is_terminal_state(grid))
 
     grid = update_openings(grid)
     show_grid(grid)
+
+    print(is_terminal_state(grid))
+
 
     # show_grid(grid)
 
