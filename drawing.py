@@ -10,7 +10,7 @@ PIECE_IMAGES = {}
 
 def _load_images():
     """Charge les images pour les pièces et leurs rotations."""
-    for i in range(1, 9):  # Les pièces sont numérotées de 1 à 8
+    for i in range(0, 9):  # Les pièces sont numérotées de 1 à 8
         # Charger l'image originale avec Pillow
         image = Image.open(f"./assets/piece_{i}.png").resize((CELL_SIZE, CELL_SIZE), Image.Resampling.LANCZOS)
 
