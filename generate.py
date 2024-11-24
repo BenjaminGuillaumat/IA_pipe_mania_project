@@ -57,6 +57,16 @@ def _create_padding(grid: Grid) -> Grid:
 
     return padded_grid
 
+def _delete_padding(padded_grid: Grid) -> Grid:
+    """ supprime la bordure tout autour de la grille """
+    width, height = len(padded_grid[0]), len(padded_grid)
+    grid = [[(0, 0, 0) for _ in range(width - 2)] for _ in range(height - 2)]
+    for i in range(height - 2):
+        for j in range(width - 2):
+            grid[i][j] = padded_grid[i+1][j+1]
+
+    return grid
+
 
 def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -> Cell:
     """

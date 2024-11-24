@@ -43,6 +43,7 @@ def update_openings(grid: Grid) -> Grid:
 
                 updated_grid[i][j] = (piece, rotation, openings) # Modification du nombre d'ouverture de la cellule en question
 
+
     return updated_grid
 
 def is_terminal_state(grid: Grid) -> bool:
@@ -58,20 +59,70 @@ def _find_indices(grid: Grid, p):
     raise ValueError(f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
 
 # Transition  = Tuple[Description, State, Cost]
+# def successors_of(grid: Grid, p: int) -> list[Grid]:
+#     """
+#     Donne les prochaines grilles à visiter
+#     p: profondeur actuel dans l'arbre
+#     """
+#     s = set([0, 1, 2, 3])
+#     successors = []
+#     i, j = _find_indices(grid, p)
+#     c: Cell = grid[i][j]
+#     current_r = get_rotation(c)
+#     current_type = get_type(c)
+#     current_opening = get_openings(c)
+#     # successors.append(c)
+#     new_rotations = s.difference([current_r])
+#     for r in new_rotations:
+#         new_grid = [row.copy() for row in grid]
+#         new_grid[i][j] = (current_type, r, current_opening)
+#         successors.append(new_grid)
+#     return successors
+
+
 def successors_of(grid: Grid, p: int) -> list[Grid]:
     """
     Donne les prochaines grilles à visiter
     p: profondeur actuel dans l'arbre
     """
-    s = set([0, 1, 2, 3])
+    new_rotations = set([0, 1, 2, 3])
     successors = []
     i, j = _find_indices(grid, p)
     c: Cell = grid[i][j]
-    current_r = get_rotation(c)
     current_type = get_type(c)
     current_opening = get_openings(c)
-    successors.append(c)
-    new_rotations = s.difference([current_r])
+    # successors.append(c)
     for r in new_rotations:
-        successors.append((current_type, r, current_opening))
+        new_grid = [row.copy() for row in grid]
+        new_grid[i][j] = (current_type, r, current_opening)
+        successors.append(new_grid)
     return successors
+
+def transformations(grid):
+    transition1 = ("n'exerce pas de rotation",[[(5, 0, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]],1)
+    transition2 = ("exerce une rotation de 90°",[[(5, 1, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]],1)
+    transition3 = ("exerce une rotation de 180°",[[(5, 2, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]],1)
+    transition4 = ("exerce une rotation de 270°",[[(5, 3, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]],1)
+
+    transition5 = ("n'exerce pas de rotation", [[(5, 0, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+    transition6 = ("exerce une rotation de 90°", [[(5, 0, 3), (3, 1, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+    transition7 = ("exerce une rotation de 180°", [[(5, 2, 3), (3, 2, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+    transition8 = ("exerce une rotation de 270°", [[(5, 3, 3), (3, 3, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+
+    transition9 = ("n'exerce pas de rotation", [[(5, 0, 3), (3, 0, 3)], [(4, 0, 3), (6, 3, 4)]], 1)
+    transition10 = ("exerce une rotation de 90°", [[(5, 1, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+    transition11 = ("exerce une rotation de 180°", [[(5, 2, 3), (3, 0, 3)], [(4, 2, 3), (6, 3, 4)]], 1)
+    transition12 = ("exerce une rotation de 270°", [[(5, 3, 3), (3, 0, 3)], [(4, 3, 3), (6, 3, 4)]], 1)
+
+    transition13 = ("n'exerce pas de rotation", [[(5, 0, 3), (3, 0, 3)], [(4, 1, 3), (6, 0, 4)]], 1)
+    transition14 = ("exerce une rotation de 90°", [[(5, 1, 3), (3, 0, 3)], [(4, 1, 3), (6, 1, 4)]], 1)
+    transition15 = ("exerce une rotation de 180°", [[(5, 2, 3), (3, 0, 3)], [(4, 1, 3), (6, 2, 4)]], 1)
+    transition16 = ("exerce une rotation de 270°", [[(5, 3, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]], 1)
+
+    transition17 = ("exerce une rotation de 270°", [[(5, 1, 0), (3, 2, 0)],[(4, 3, 0), (6, 3, 0)]], 1)
+
+
+    state = [[(5, 0, 3), (3, 0, 3)], [(4, 1, 3), (6, 3, 4)]]
+    return [transition1,transition2,transition3,transition4,transition5,transition6,transition7,transition8,transition9,transition10,transition11,transition12,transition13,transition14,transition15,transition16,transition17]
+
+    # return (grid,successors_of(grid,0))
