@@ -13,10 +13,20 @@ PIECE_OPENINGS = {
     8: [[0, 0, 0, 1]],  # Sortie
 }
 
+NB_PIECE = 6
+NB_ROTATION = 4
+
+# Direction
+NB_DIRECTION = 4
+HAUT = 0
+DROITE = 1
+BAS = 2
+GAUCHE = 3
+
 # Définitions de type pour une meilleure lisibilité
 
 Grid = List[List[Tuple[int, int, int]]]
-GridWraper = Tuple[int,Grid]
+GridWrapper = Tuple[int,Grid]
 Cell = Tuple[int, int, int]
 
 def get_type(cell: Cell) -> int:
@@ -39,8 +49,12 @@ def get_size(grid: Grid) -> tuple[int, int]:
     """ Retourne un tuple nb_lignes, nb_colonnes """
     return (len(grid), len(grid[0]))
 
-def get_grid(gridwraper : GridWraper) :
+def get_grid(gridwraper : GridWrapper) :
     return gridwraper[1]
 
-def get_grid_indice(gridwraper : GridWraper) :
+def get_grid_indice(gridwraper : GridWrapper):
     return gridwraper[0]
+
+def get_neighbors(grid, i, j) -> tuple[Cell, Cell, Cell, Cell]:
+    """Récupération des voisins dans l'ordre ci-après: HAUT, DROITE, BAS, GAUCHE"""
+    return grid[i - 1][j], grid[i][j + 1],  grid[i + 1][j], grid[i][j - 1] 

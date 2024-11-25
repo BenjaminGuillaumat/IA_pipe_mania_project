@@ -1,15 +1,18 @@
 import random
-from util import Grid, Cell, get_openings, get_rotation, get_type, return_opening
+from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, get_neighbors, get_openings, get_rotation, get_type, return_opening
 
 
 def show_grid(grid: Grid) -> None:
-    """ Affiche la grille de manière plus 'lisible' dans le terminal """
+    """ Affiche la grille dans le terminal """
     for row in grid:
         print(" | ".join(f"{str(cell):<10}" for cell in row))
         print("-" * (len(row) * 13 - 3))
     print("\n")
 
-
+def show_without_padding_grid(grid: Grid) -> None:
+    """ Affiche la grille de manière plus 'lisible' dans le terminal """
+    show_grid(_delete_padding(grid))
+    
 def generate_grid_manually() -> Grid:
     """ Retourne une grille d'un problème écrit à la main """
 
@@ -76,19 +79,19 @@ def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -
     adjacent_cells = [haut, droite, bas, gauche]
 
     while True:
-        piece = random.randint(1, 6)
-        rotation = random.randint(0, 3)
+        piece = random.randint(1, NB_PIECE)
+        rotation = random.randint(0, NB_ROTATION - 1)
 
         openings_current_cell = [
-            return_opening(piece, rotation, 0),  # Haut
-            return_opening(piece, rotation, 1),  # Droite
-            return_opening(piece, rotation, 2),  # Bas
-            return_opening(piece, rotation, 3)   # Gauche
+            return_opening(piece, rotation, HAUT),
+            return_opening(piece, rotation, DROITE),
+            return_opening(piece, rotation, BAS), 
+            return_opening(piece, rotation, GAUCHE)
         ]
 
         valid = True  # Cas d'arrêt. Quand ça reste à True après les 4 tours de boucle, alors on à notre pièce valide et on retourne la piece.
 
-        for direction in range(4): # On regarde les ouverture sur les 4 faces de la cellule
+        for direction in range(NB_DIRECTION): # On regarde les ouverture sur les 4 faces de la cellule
             adjacent_cell = adjacent_cells[direction]
 
             if adjacent_cell is None: # Si on à une cellule adjacente "None", alors on accepte 1 ou 0 (ouvert ou fermé) pour ce côté (ça n'a pas d'importance)
@@ -109,7 +112,7 @@ def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -
 
 
 def generate_grid_randomly(rows: int,columns: int) -> Grid:
-    """ Retourne une grille résolvable de taille rows * columns aléatoire """
+    """ Retourne une grille résolu de taille rows * columns aléatoire """
 
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
     random_grid_with_padding = _create_padding([[None for _ in range(columns)] for _ in range(rows)])
@@ -117,14 +120,9 @@ def generate_grid_randomly(rows: int,columns: int) -> Grid:
     for i in range(1,rows+1):
         for j in range(1,columns+1):
 
-            adjacent_cell = [
-                random_grid_with_padding[i - 1][j],  # Haut
-                random_grid_with_padding[i][j + 1],  # Droite
-                random_grid_with_padding[i + 1][j],  # Bas
-                random_grid_with_padding[i][j - 1]  # Gauche
-            ]
+            haut, droite, bas, gauche = get_neighbors(random_grid_with_padding, i,j)
 
             # Pour chaque cellule non remplie, on la remplie avec une pièce aléatoire mais qui vérifie les conditions de fermeture en fonction de ces cellules adjacentes
-            random_grid_with_padding[i][j] = _generate_possible_cell(adjacent_cell[0],adjacent_cell[1],adjacent_cell[2],adjacent_cell[3])
+            random_grid_with_padding[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
 
     return random_grid_with_padding
