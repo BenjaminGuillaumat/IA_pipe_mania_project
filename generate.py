@@ -1,6 +1,6 @@
 import random
-from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, get_neighbors, get_openings, get_rotation, get_type, return_opening
-
+from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, get_neighbors, get_openings, get_rotation, get_type, return_opening, GridWrapper
+from resolve import _update_openings
 
 def show_grid(grid: Grid) -> None:
     """ Affiche la grille dans le terminal """
@@ -111,7 +111,7 @@ def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -
             return (piece, rotation, 0)
 
 
-def generate_grid_randomly(rows: int,columns: int) -> Grid:
+def generate_grid_solution(rows: int, columns: int) -> Grid:
     """ Retourne une grille résolu de taille rows * columns aléatoire """
 
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
@@ -126,3 +126,15 @@ def generate_grid_randomly(rows: int,columns: int) -> Grid:
             random_grid_with_padding[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
 
     return random_grid_with_padding
+
+def wrap_initial_grid(grid) -> GridWrapper:
+    return (0, grid)
+
+def generate_problem(rows: int, columns: int) -> GridWrapper:
+    grid = generate_grid_solution(rows, columns)
+    grid = _randomize_grid(grid)
+    grid = _update_openings(grid)
+    grid = _delete_padding(grid)
+    show_grid(grid)
+    grid = wrap_initial_grid(grid)
+    return grid
