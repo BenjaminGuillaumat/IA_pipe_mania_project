@@ -42,7 +42,7 @@ def solver(transformations: Callable[[State], List[Transition]],
         for sub_solution in solver(transformations, isFinal, next_state):
             # Build solutions by appending the current transition to sub-solutions
             solutions.append([(description, next_state, cost)] + sub_solution)
-            raise Error(f"Chef regarde: {(description, next_state, cost)}")
+            # raise Error(f"Chef regarde: {(description, next_state, cost)}")
 
     return solutions
 

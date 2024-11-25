@@ -1,6 +1,8 @@
 import random
-from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, get_neighbors, get_openings, get_rotation, get_type, return_opening, GridWrapper
+from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, \
+    get_openings, get_rotation, get_type, return_opening, GridWrapper, get_virtual_neighbor
 from resolve import _update_openings
+from drawing import draw
 
 def show_grid(grid: Grid) -> None:
     """ Affiche la grille dans le terminal """
@@ -42,33 +44,7 @@ def _generate_random_rotation(cell: Cell) -> Cell:
 
 def _randomize_grid(grid: Grid) -> Grid:
     """ Applique une rotation aléatoire à toutes les cellules """
-    return [[cell if get_type(cell) in (0,7,8) else _generate_random_rotation(cell) for cell in row] for row in grid]
-
-def _create_padding(grid: Grid) -> Grid:
-    """ Ajoute une bordure tout autour de la grille """
-    width, height = len(grid[0]), len(grid)
-    padded_grid = [[(0, 0, 0) for _ in range(width + 2)] for _ in range(height + 2)] # Création d'une grille de la taille de la grille principale + une bordure autour
-
-    # Copier les cellules existantes dans la grille avec un décalage
-    for i in range(height):
-        for j in range(width):
-            padded_grid[i + 1][j + 1] = grid[i][j]
-
-    # Ajouter l'entrée et la sortie d'eau
-    padded_grid[1][0] = (7, 0, 0)  # Entrée
-    padded_grid[height][width + 1] = (8, 0, 0)  # Sortie
-
-    return padded_grid
-
-def _delete_padding(padded_grid: Grid) -> Grid:
-    """ supprime la bordure tout autour de la grille """
-    width, height = len(padded_grid[0]), len(padded_grid)
-    grid = [[(0, 0, 0) for _ in range(width - 2)] for _ in range(height - 2)]
-    for i in range(height - 2):
-        for j in range(width - 2):
-            grid[i][j] = padded_grid[i+1][j+1]
-
-    return grid
+    return [[_generate_random_rotation(cell) for cell in row] for row in grid]
 
 
 def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -> Cell:
@@ -115,26 +91,26 @@ def generate_grid_solution(rows: int, columns: int) -> Grid:
     """ Retourne une grille résolu de taille rows * columns aléatoire """
 
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
-    random_grid_with_padding = _create_padding([[None for _ in range(columns)] for _ in range(rows)])
+    # random_grid_with_padding = _create_padding([[None for _ in range(columns)] for _ in range(rows)])
+    grid = [[None for _ in range(columns)] for _ in range(rows)]
 
-    for i in range(1,rows+1):
-        for j in range(1,columns+1):
+    for i in range(0,rows):
+        for j in range(0,columns):
 
-            haut, droite, bas, gauche = get_neighbors(random_grid_with_padding, i,j)
+            haut, droite, bas, gauche = [get_virtual_neighbor(grid, i, j, direction) for direction in range(4)]
 
             # Pour chaque cellule non remplie, on la remplie avec une pièce aléatoire mais qui vérifie les conditions de fermeture en fonction de ces cellules adjacentes
-            random_grid_with_padding[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
+            grid[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
 
-    return random_grid_with_padding
+    return grid
 
-def wrap_initial_grid(grid) -> GridWrapper:
+def wrap_initial_grid(grid: Grid) -> GridWrapper:
     return (0, grid)
 
 def generate_problem(rows: int, columns: int) -> GridWrapper:
     grid = generate_grid_solution(rows, columns)
     grid = _randomize_grid(grid)
     grid = _update_openings(grid)
-    grid = _delete_padding(grid)
-    show_grid(grid)
+    draw(grid)
     grid = wrap_initial_grid(grid)
     return grid

@@ -1,7 +1,4 @@
-import math
-from typing import List
-from util import PIECE_OPENINGS, Grid, GridWrapper, Cell, _update_openings, get_neighbors, get_openings, get_rotation, get_size, get_type, return_opening, get_grid, get_grid_indice
-from generate import _create_padding,_delete_padding
+from util import Grid, GridWrapper, Cell, _update_openings, get_openings, get_size, get_type, get_grid, get_grid_indice
 
 
 def _is_terminal_state(wrap_grid: GridWrapper) -> bool:
@@ -31,7 +28,7 @@ def _successors_of(wrap_grid: GridWrapper) -> list[GridWrapper]:
         for r in new_rotations:
             new_grid = [row.copy() for row in grid]
             new_grid[i][j] = (current_type, r, current_opening)
-            update_openings_newgrid = _delete_padding(_update_openings(_create_padding(new_grid)))
+            update_openings_newgrid = _update_openings(new_grid)
             successors.append((get_grid_indice(wrap_grid)+1,update_openings_newgrid))
         return successors
     except :
