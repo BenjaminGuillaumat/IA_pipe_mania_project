@@ -14,7 +14,9 @@ PIECE_OPENINGS = {
 }
 
 # Définitions de type pour une meilleure lisibilité
+
 Grid = List[List[Tuple[int, int, int]]]
+GridWraper = Tuple[int,Grid]
 Cell = Tuple[int, int, int]
 
 def get_type(cell: Cell) -> int:
@@ -36,3 +38,9 @@ def return_opening(piece: int, rotation: int, direction: int) -> int:
 def get_size(grid: Grid) -> tuple[int, int]:
     """ Retourne un tuple nb_lignes, nb_colonnes """
     return (len(grid), len(grid[0]))
+
+def get_grid(gridwraper : GridWraper) :
+    return gridwraper[1]
+
+def get_grid_indice(gridwraper : GridWraper) :
+    return gridwraper[0]

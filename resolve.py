@@ -1,5 +1,5 @@
 import math
-from util import PIECE_OPENINGS, Grid, Cell, get_openings, get_rotation, get_size, get_type, return_opening
+from util import PIECE_OPENINGS, Grid, GridWraper, Cell, get_openings, get_rotation, get_size, get_type, return_opening, get_grid, get_grid_indice
 from generate import _create_padding,_delete_padding
 
 
@@ -47,8 +47,9 @@ def update_openings(grid: Grid) -> Grid:
 
     return updated_grid
 
-def is_terminal_state(grid: Grid) -> bool:
+def is_terminal_state(wrap_grid: GridWraper) -> bool:
     """ Vérifie si un état est terminal (problème résolu) ou non """
+    grid = get_grid(wrap_grid)
     return all(cell[2] == 0 for row in grid for cell in row) #Vérifie si toutes les cellules de la grille ont 0 ouvertures
 
 ######### TESTS BEN find_indices et successors_of_all ##########
@@ -98,24 +99,29 @@ def _find_indices(grid: Grid, p):
         return (row, col)
     raise ValueError(f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
 
-def successors_of(grid: Grid, p: int) -> list[Grid]:
+def successors_of(wrap_grid: GridWraper) -> list[GridWraper]:
     """
     Donne les prochaines grilles à visiter
     p: profondeur actuel dans l'arbre
     """
+    grid = get_grid(wrap_grid)
+
     new_rotations = set([0, 1, 2, 3])
     successors = []
-    i, j = _find_indices(grid, p)
-    c: Cell = grid[i][j]
-    current_type = get_type(c)
-    current_opening = get_openings(c)
-    # successors.append(c)
-    for r in new_rotations:
-        new_grid = [row.copy() for row in grid]
-        new_grid[i][j] = (current_type, r, current_opening)
-        successors.append(_delete_padding(update_openings(_create_padding(new_grid))))
-    return successors
-
+    try :
+        i, j = _find_indices(grid, get_grid_indice(wrap_grid))
+        c: Cell = grid[i][j]
+        current_type = get_type(c)
+        current_opening = get_openings(c)
+        # successors.append(c)
+        for r in new_rotations:
+            new_grid = [row.copy() for row in grid]
+            new_grid[i][j] = (current_type, r, current_opening)
+            update_openings_newgrid = _delete_padding(update_openings(_create_padding(new_grid)))
+            successors.append((get_grid_indice(wrap_grid)+1,update_openings_newgrid))
+        return successors
+    except :
+        return []
 
 ######### TESTS FLO successors_of ##########
 
@@ -142,9 +148,9 @@ def successors_of(grid: Grid, p: int) -> list[Grid]:
 
 
 def transformations(grid):
-    successors = successors_of(grid,1)
+    successors = successors_of(grid)
     res = []
-    i=0
+    i=1
     for state in successors:
         res.append((f"action{i}",state,1))
         i += 1

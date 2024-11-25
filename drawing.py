@@ -2,7 +2,7 @@ import tkinter as tk
 from PIL import Image, ImageTk  # Nécessaire pour la rotation des images
 
 # Taille des cellules dans l'interface
-CELL_SIZE = 50
+CELL_SIZE = 100
 
 # Dictionnaire pour stocker les images et leurs rotations
 PIECE_IMAGES = {}

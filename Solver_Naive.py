@@ -21,21 +21,28 @@ Transition  = Tuple[Description, State, Cost]
 Solution    = List[Transition]
 
 
-def solver (transformations:  Callable[[State], List[Transition]],
-            isFinal:          Callable[[State], bool],
-            state:            State) -> List[Solution]:
+def solver(transformations: Callable[[State], List[Transition]],
+           isFinal: Callable[[State], bool],
+           state: State) -> List[Solution]:
     """
     A very basic backtracking solver.
 
-    :param transformations:  The function that return the successors of a given state.
-    :param isFinal:  The predicate that determines whether a state is a solution.
-    :param state:  A state from which to explore the state graph of the problem.
-    :return:  A list of alternative solutions.
+    :param transformations: The function that returns the successors of a given state.
+    :param isFinal: A predicate that determines whether a state is a solution.
+    :param state: A state from which to explore the state graph of the problem.
+    :return: A list of alternative solutions.
     """
-    return ([[]] if isFinal(state) else
-            [ [(d, s, c)] + solution
-              for (d, s, c) in transformations(state)
-              for solution in solver(transformations, isFinal, s) ])
+    if isFinal(state):  # Base case: if the current state is a solution
+        return [[]]  # Return a list containing an empty solution
+
+    # Recursive case: explore all possible transitions from the current state
+    solutions = []
+    for (description, next_state, cost) in transformations(state):
+        for sub_solution in solver(transformations, isFinal, next_state):
+            # Build solutions by appending the current transition to sub-solutions
+            solutions.append([(description, next_state, cost)] + sub_solution)
+
+    return solutions
 
 
 if __name__ == "__main__":
