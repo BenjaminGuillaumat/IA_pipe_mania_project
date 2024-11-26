@@ -1,9 +1,14 @@
-from util import Grid, GridWrapper, Cell, _update_openings, get_openings, get_size, get_type, get_grid, get_grid_indice
+import copy
+
+from util import Grid, GridWrapper, Cell, _update_openings_whole_grid, get_openings, \
+    get_size, \
+    get_type, get_grid, get_grid_indice, _update_openings
 
 
 def _is_terminal_state(wrap_grid: GridWrapper) -> bool:
     """ Vérifie si un état est terminal (problème résolu) ou non """
-    return all(cell[2] == 0 for row in get_grid(wrap_grid) for cell in row) # Vérifie si toutes les cellules de la grille ont 0 ouvertures
+    return all(cell[2] == 0 for row in get_grid(wrap_grid) for cell in
+               row)  # Vérifie si toutes les cellules de la grille ont 0 ouvertures
 
 
 def _find_indices(grid: Grid, p):
@@ -12,34 +17,53 @@ def _find_indices(grid: Grid, p):
     col = p % nb_c
     if 0 <= row < nb_l and 0 <= col < nb_c:
         return (row, col)
-    raise ValueError(f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
+    raise ValueError(
+        f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
+
 
 def _successors_of(wrap_grid: GridWrapper) -> list[GridWrapper]:
-    """ Donne les prochaines grilles à visiter """
+    """ Donne les prochaines grilles à visiter avec moins d'appels à _update_openings. """
     grid = get_grid(wrap_grid)
+    grid_indice = get_grid_indice(wrap_grid)
 
-    new_rotations = set([0, 1, 2, 3])
-    successors = []
-    try :
-        i, j = _find_indices(grid, get_grid_indice(wrap_grid))
+    try:
+        i, j = _find_indices(grid, grid_indice)
         cell: Cell = grid[i][j]
         current_type = get_type(cell)
         current_opening = get_openings(cell)
-        for r in new_rotations:
-            new_grid = [row.copy() for row in grid]
-            new_grid[i][j] = (current_type, r, current_opening)
-            update_openings_newgrid = _update_openings(new_grid)
-            successors.append((get_grid_indice(wrap_grid)+1,update_openings_newgrid))
-        return successors
-    except :
+
+        # Calculer une fois les bases de la cellule modifiée
+        successors = []
+        for r in range(4):  # Boucle directement sur les rotations
+            # Construire une nouvelle cellule avec la rotation appliquée
+            new_cell = (current_type, r, current_opening)
+
+            # Construire une nouvelle grille en modifiant uniquement cette cellule
+            new_grid = grid[:]  # Copie de référence des lignes
+            new_grid[i] = grid[i][:]  # Copie la ligne concernée
+            new_grid[i][j] = new_cell  # Remplace la cellule modifiée
+
+            # Ajouter le successeur sans recalculer toutes les ouvertures
+            successors.append((grid_indice + 1, new_grid))
+
+        # Appeler _update_openings une seule fois après la génération des grilles
+        updated_successors = [
+            (state[0], _update_openings(state[1], i, j)) for state in
+            successors
+        ]
+
+        return updated_successors
+
+    except ValueError:  # Gérer les indices hors limite
         return []
 
-def transformations(grid): 
+
+def transformations(grid):
     """ Méthode transformations pour le solveur naif """
     successors = _successors_of(grid)
     transitions = []
     action_indice = 0
     for state in successors:
-        transitions.append((f"action-{action_indice}",state,1))
+        transitions.append((f"action-{action_indice}", state, 1))
         action_indice += 1
     return transitions

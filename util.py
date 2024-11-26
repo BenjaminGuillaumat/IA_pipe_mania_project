@@ -60,10 +60,9 @@ def get_neighbors(grid, i, j) -> tuple[Cell, Cell, Cell, Cell]:
     return grid[i - 1][j], grid[i][j + 1],  grid[i + 1][j], grid[i][j - 1]
 
 
-def get_virtual_neighbor(grid, i: int, j: int, direction: int) -> Cell:
+def get_virtual_neighbor(grid, i: int, j: int, direction: int, size) -> Cell:
     """Retourne la cellule voisine (réelle ou virtuelle) pour une direction donnée."""
-    rows, cols = len(grid), len(grid[0])
-
+    rows, cols = size
     # Coordonnées des voisins pour chaque direction
     neighbors = {
         HAUT: (i - 1, j),
@@ -86,10 +85,11 @@ def get_virtual_neighbor(grid, i: int, j: int, direction: int) -> Cell:
     return grid[ni][nj] #retourne la cellule normale si elle existe
 
 
-def _update_openings(grid: Grid) -> Grid:
+def _update_openings_whole_grid(grid: Grid) -> Grid:
     """ Met à jour le nombre d'ouvertures de chaque cellule de la grille en considérant des bords implicites """
 
     updated_grid = [row[:] for row in grid]  # Copie de la grille
+    size = get_size(grid)
 
     for i in range(len(grid)):
         for j in range(len(grid[0])):
@@ -97,27 +97,80 @@ def _update_openings(grid: Grid) -> Grid:
             piece = get_type(cell)
             rotation = get_rotation(cell)
 
-            if piece not in (0, 7, 8):  # Ignorer les cellules non pertinentes
-                openings_current_cell = [
-                    return_opening(piece, rotation, 0),  # Haut
-                    return_opening(piece, rotation, 1),  # Droite
-                    return_opening(piece, rotation, 2),  # Bas
-                    return_opening(piece, rotation, 3)  # Gauche
-                ]
+            openings_current_cell = [
+                return_opening(piece, rotation, 0),  # Haut
+                return_opening(piece, rotation, 1),  # Droite
+                return_opening(piece, rotation, 2),  # Bas
+                return_opening(piece, rotation, 3)  # Gauche
+            ]
 
-                adjacent_cells = [
-                    get_virtual_neighbor(grid,i, j, direction) for direction in range(NB_DIRECTION)
-                ]
+            # adjacent_cells = [
+            #     get_virtual_neighbor(grid,i, j, direction) for direction in range(NB_DIRECTION)
+            # ]
 
-                openings = sum(
-                    openings_current_cell[direction] ^ return_opening(
-                        get_type(adjacent_cells[direction]),
-                        get_rotation(adjacent_cells[direction]),
-                        (direction + 2) % 4
-                    )
-                    for direction in range(NB_DIRECTION)
+            adjacent_cells = [
+                get_virtual_neighbor(grid, i, j, 0, size),
+                get_virtual_neighbor(grid, i, j, 1, size),
+                get_virtual_neighbor(grid, i, j, 2, size),
+                get_virtual_neighbor(grid, i, j, 3, size)
+            ]
+
+            openings = sum(
+                openings_current_cell[direction] ^ return_opening(
+                    get_type(adjacent_cells[direction]),
+                    get_rotation(adjacent_cells[direction]),
+                    (direction + 2) % 4
                 )
+                for direction in range(NB_DIRECTION)
+            )
 
-                updated_grid[i][j] = (piece, rotation, openings)
+            updated_grid[i][j] = (piece, rotation, openings)
+
+    return updated_grid
+
+def _update_openings(grid: Grid,i,j) -> Grid:
+    """ Met à jour le nombre d'ouvertures de chaque cellule de la grille en considérant des bords implicites """
+    size = get_size(grid)
+
+    updated_grid = [row[:] for row in grid]  # Copie de la grille
+
+    updated_grid_size = get_size(updated_grid)
+
+    test = ((i,j),(i-1,j),(i,j+1),(i+1,j),(i,j-1))
+
+    for (indice_ligne,indice_column) in test:
+
+        if (0 <= indice_ligne < updated_grid_size[0]) and (
+                0 <= indice_column < updated_grid_size[1]):
+
+            cell = updated_grid[indice_ligne][indice_column]
+            piece = get_type(cell)
+            rotation = get_rotation(cell)
+
+
+            openings_current_cell = [
+                return_opening(piece, rotation, 0),  # Haut
+                return_opening(piece, rotation, 1),  # Droite
+                return_opening(piece, rotation, 2),  # Bas
+                return_opening(piece, rotation, 3)  # Gauche
+            ]
+
+            adjacent_cells = [
+                get_virtual_neighbor(grid,indice_ligne, indice_column, 0, size),
+                get_virtual_neighbor(grid, indice_ligne, indice_column, 1, size),
+                get_virtual_neighbor(grid, indice_ligne, indice_column, 2, size),
+                get_virtual_neighbor(grid, indice_ligne, indice_column, 3, size)
+            ]
+
+            openings = sum(
+                openings_current_cell[direction] ^ return_opening(
+                    get_type(adjacent_cells[direction]),
+                    get_rotation(adjacent_cells[direction]),
+                    (direction + 2) % 4
+                )
+                for direction in range(NB_DIRECTION)
+            )
+
+            updated_grid[indice_ligne][indice_column] = (piece, rotation, openings)
 
     return updated_grid

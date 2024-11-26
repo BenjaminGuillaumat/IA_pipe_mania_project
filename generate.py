@@ -1,19 +1,16 @@
 import random
-from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, Cell, \
-    get_openings, get_rotation, get_type, return_opening, GridWrapper, get_virtual_neighbor
-from resolve import _update_openings
+from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, \
+    Cell, \
+    get_openings, get_rotation, get_type, return_opening, GridWrapper, \
+    get_virtual_neighbor, get_size
+from resolve import _update_openings_whole_grid
 from drawing import draw
 
 def show_grid(grid: Grid) -> None:
     """ Affiche la grille dans le terminal """
     for row in grid:
-        print(" | ".join(f"{str(cell):<10}" for cell in row))
-        print("-" * (len(row) * 13 - 3))
+        print(row)
     print("\n")
-
-def show_without_padding_grid(grid: Grid) -> None:
-    """ Affiche la grille de manière plus 'lisible' dans le terminal """
-    show_grid(_delete_padding(grid))
     
 def generate_grid_manually() -> Grid:
     """ Retourne une grille d'un problème écrit à la main """
@@ -93,11 +90,14 @@ def generate_grid_solution(rows: int, columns: int) -> Grid:
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
     # random_grid_with_padding = _create_padding([[None for _ in range(columns)] for _ in range(rows)])
     grid = [[None for _ in range(columns)] for _ in range(rows)]
+    size = get_size(grid)
 
     for i in range(0,rows):
         for j in range(0,columns):
 
-            haut, droite, bas, gauche = [get_virtual_neighbor(grid, i, j, direction) for direction in range(4)]
+            haut, droite, bas, gauche = [get_virtual_neighbor(grid, i, j, direction,
+                                                              size
+                                                              ) for direction in range(4)]
 
             # Pour chaque cellule non remplie, on la remplie avec une pièce aléatoire mais qui vérifie les conditions de fermeture en fonction de ces cellules adjacentes
             grid[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
@@ -110,7 +110,7 @@ def wrap_initial_grid(grid: Grid) -> GridWrapper:
 def generate_problem(rows: int, columns: int) -> GridWrapper:
     grid = generate_grid_solution(rows, columns)
     grid = _randomize_grid(grid)
-    grid = _update_openings(grid)
+    grid = _update_openings_whole_grid(grid)
     draw(grid)
     grid = wrap_initial_grid(grid)
     return grid
