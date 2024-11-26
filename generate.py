@@ -2,8 +2,7 @@ import random
 from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, \
     Cell, \
     get_openings, get_rotation, get_type, return_opening, GridWrapper, \
-    get_virtual_neighbor, get_size
-from resolve import _update_openings_whole_grid
+    get_virtual_neighbor, get_size, _update_openings_whole_grid
 from drawing import draw
 
 def show_grid(grid: Grid) -> None:

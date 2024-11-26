@@ -1,8 +1,6 @@
-import copy
-
-from util import Grid, GridWrapper, Cell, _update_openings_whole_grid, get_openings, \
+from util import Grid, GridWrapper, Cell, get_openings, \
     get_size, \
-    get_type, get_grid, get_grid_indice, _update_openings
+    get_type, get_grid, get_grid_indice, _update_openings, get_rotation
 
 
 def _is_terminal_state(wrap_grid: GridWrapper) -> bool:
@@ -18,11 +16,13 @@ def _find_indices(grid: Grid, p):
     if 0 <= row < nb_l and 0 <= col < nb_c:
         return (row, col)
     raise ValueError(
-        f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de successeurs")
+        f"p: {p} donne des indices en dehors de la matrice. Il n'y a plus de "
+        f"successeurs")
 
 
 def _successors_of(wrap_grid: GridWrapper) -> list[GridWrapper]:
-    """ Donne les prochaines grilles à visiter avec moins d'appels à _update_openings. """
+    """ Donne les prochaines grilles à visiter avec moins d'appels à
+    _update_openings. """
     grid = get_grid(wrap_grid)
     grid_indice = get_grid_indice(wrap_grid)
 
@@ -67,3 +67,25 @@ def transformations(grid):
         transitions.append((f"action-{action_indice}", state, 1))
         action_indice += 1
     return transitions
+
+
+def our_solver(grid):
+    rotations = {0, 1, 2, 3}
+    nb_l, nb_col = get_size(grid)
+    while not _is_terminal_state(grid):
+        for i in range(nb_l):
+            for j in range(nb_col):
+                cell = grid[i][j]
+                opening = get_openings(cell)
+                rotation = get_rotation(cell)
+                min = (opening, rotation)
+                for r in (rotations - {rotation}):
+                    grid[i][j] = (get_type(cell), r, opening)
+                    grille = _update_openings(grid, i, j)
+                    new_opening = get_openings(grille[i][j])
+                    if new_opening < min:
+                        min = (new_opening, r)
+                    else:
+                        continue
+                grid[i][j] = (get_type(cell), min[1], min[0])
+    return grid
