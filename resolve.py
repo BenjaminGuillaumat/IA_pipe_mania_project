@@ -1,12 +1,16 @@
 from util import Grid, GridWrapper, Cell, get_openings, \
     get_size, \
-    get_type, get_grid, get_grid_indice, _update_openings, get_rotation
+    get_type, get_grid, get_grid_indice, _update_openings, get_rotation, _update_openings_whole_grid
 
 
-def _is_terminal_state(wrap_grid: GridWrapper) -> bool:
+def _is_terminal_state_wrap_grid(wrap_grid: GridWrapper) -> bool:
     """ Vérifie si un état est terminal (problème résolu) ou non """
     return all(cell[2] == 0 for row in get_grid(wrap_grid) for cell in
                row)  # Vérifie si toutes les cellules de la grille ont 0 ouvertures
+
+def _is_terminal_state(grid: Grid) -> bool:
+    """ Vérifie si un état est terminal (problème résolu) ou non """
+    return all(cell[2] == 0 for row in grid for cell in row)  # Vérifie si toutes les cellules de la grille ont 0 ouvertures
 
 
 def _find_indices(grid: Grid, p):
@@ -69,7 +73,8 @@ def transformations(grid):
     return transitions
 
 
-def our_solver(grid):
+def our_solver(wrap_grid : GridWrapper):
+    grid = get_grid(wrap_grid)
     rotations = {0, 1, 2, 3}
     nb_l, nb_col = get_size(grid)
     while not _is_terminal_state(grid):
@@ -81,11 +86,12 @@ def our_solver(grid):
                 min = (opening, rotation)
                 for r in (rotations - {rotation}):
                     grid[i][j] = (get_type(cell), r, opening)
-                    grille = _update_openings(grid, i, j)
-                    new_opening = get_openings(grille[i][j])
-                    if new_opening < min:
+                    grid = _update_openings(grid, i, j)
+                    new_opening = get_openings(grid[i][j])
+                    if new_opening <= min[0]:
                         min = (new_opening, r)
                     else:
                         continue
                 grid[i][j] = (get_type(cell), min[1], min[0])
+                grid = _update_openings(grid, i, j)
     return grid

@@ -110,6 +110,6 @@ def generate_problem(rows: int, columns: int) -> GridWrapper:
     grid = generate_grid_solution(rows, columns)
     grid = _randomize_grid(grid)
     grid = _update_openings_whole_grid(grid)
-    draw(grid)
+    # draw(grid)
     grid = wrap_initial_grid(grid)
     return grid
