@@ -1,17 +1,17 @@
 import random
-from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, Grid, \
+from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, State, \
     Cell, \
-    get_openings, get_rotation, get_type, return_opening, GridWrapper, \
-    get_virtual_neighbor, get_size, _update_openings_whole_grid
+    get_openings, get_rotation, get_type, return_opening, StateWrapper, \
+    get_virtual_neighbor, get_size, _update_openings_whole_state
 from drawing import draw
 
-def show_grid(grid: Grid) -> None:
+def show_state(state: State) -> None:
     """ Affiche la grille dans le terminal """
-    for row in grid:
+    for row in state:
         print(row)
     print("\n")
     
-def generate_grid_manually() -> Grid:
+def generate_state_manually() -> State:
     """ Retourne une grille d'un problème écrit à la main """
 
     ##### GRILLES PROBLEME NON RESOLU (gauche sujet) #####
@@ -38,9 +38,9 @@ def _generate_random_rotation(cell: Cell) -> Cell:
     """ Modifie la rotation d'une cellule aléatoirement """
     return (get_type(cell), random.randint(0, 3), get_openings(cell))
 
-def _randomize_grid(grid: Grid) -> Grid:
+def _randomize_state(state: State) -> State:
     """ Applique une rotation aléatoire à toutes les cellules """
-    return [[_generate_random_rotation(cell) for cell in row] for row in grid]
+    return [[_generate_random_rotation(cell) for cell in row] for row in state]
 
 
 def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -> Cell:
@@ -83,33 +83,32 @@ def _generate_possible_cell(haut: Cell, droite: Cell, bas: Cell, gauche: Cell) -
             return (piece, rotation, 0)
 
 
-def generate_grid_solution(rows: int, columns: int) -> Grid:
+def generate_state_solution(rows: int, columns: int) -> State:
     """ Retourne une grille résolu de taille rows * columns aléatoire """
 
     # ON créer un grille de taille rows*columns remplie de None (c'est à dire des cellules non encore remplies)
-    # random_grid_with_padding = _create_padding([[None for _ in range(columns)] for _ in range(rows)])
-    grid = [[None for _ in range(columns)] for _ in range(rows)]
-    size = get_size(grid)
+    state = [[None for _ in range(columns)] for _ in range(rows)]
+    size = get_size(state)
 
     for i in range(0,rows):
         for j in range(0,columns):
 
-            haut, droite, bas, gauche = [get_virtual_neighbor(grid, i, j, direction,
+            haut, droite, bas, gauche = [get_virtual_neighbor(state, i, j, direction,
                                                               size
-                                                              ) for direction in range(4)]
+                                                              ) for direction in range(NB_DIRECTION)]
 
             # Pour chaque cellule non remplie, on la remplie avec une pièce aléatoire mais qui vérifie les conditions de fermeture en fonction de ces cellules adjacentes
-            grid[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
+            state[i][j] = _generate_possible_cell(haut,droite,bas,gauche)
 
-    return grid
+    return state
 
-def wrap_initial_grid(grid: Grid) -> GridWrapper:
-    return (0, grid)
+def wrap_initial_state(state: State) -> StateWrapper:
+    return (0, state)
 
-def generate_problem(rows: int, columns: int) -> GridWrapper:
-    grid = generate_grid_solution(rows, columns)
-    grid = _randomize_grid(grid)
-    grid = _update_openings_whole_grid(grid)
+def generate_problem(rows: int, columns: int) -> StateWrapper:
+    state = generate_state_solution(rows, columns)
+    state = _randomize_state(state)
+    state = _update_openings_whole_state(state)
     # draw(grid)
-    grid = wrap_initial_grid(grid)
-    return grid
+    state = wrap_initial_state(state)
+    return state

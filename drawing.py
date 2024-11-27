@@ -23,17 +23,17 @@ def _load_images():
         }
 
 
-def _draw_grid(canvas, grid):
+def _draw_state(canvas, state):
     """Dessine la grille de jeu sur le canevas."""
     canvas.delete("all")  # Effacer l'ancien contenu
-    rows, cols = len(grid), len(grid[0])
+    rows, cols = len(state), len(state[0])
 
     for i in range(rows):
         for j in range(cols):
             x1, y1 = j * CELL_SIZE, i * CELL_SIZE
 
             # Récupération des données de la cellule
-            cell = grid[i][j]
+            cell = state[i][j]
             piece_type, rotation, _ = cell
 
             # Si la pièce a une image associée, l'afficher avec la rotation correspondante
@@ -47,12 +47,12 @@ def _draw_grid(canvas, grid):
                 )
 
 
-def _update_interface(grid, canvas):
+def _update_interface(state, canvas):
     """Met à jour l'interface graphique avec la grille actuelle."""
-    _draw_grid(canvas, grid)
+    _draw_state(canvas, state)
 
 
-def draw(grid):
+def draw(state):
     """Programme principal pour afficher l'interface graphique."""
     root = tk.Tk()
     root.title("Jeu de Tuyauterie")
@@ -61,7 +61,7 @@ def draw(grid):
     _load_images()
 
     # Dimensions de la grille
-    rows, cols = len(grid), len(grid[0])
+    rows, cols = len(state), len(state[0])
     canvas_width, canvas_height = cols * CELL_SIZE, rows * CELL_SIZE
 
     # Création du canevas
@@ -69,7 +69,7 @@ def draw(grid):
     canvas.pack()
 
     # Afficher la grille initiale
-    _update_interface(grid, canvas)
+    _update_interface(state, canvas)
 
     # Lancer la boucle principale
     root.mainloop()
@@ -77,11 +77,11 @@ def draw(grid):
 
 if __name__ == "__main__":
     # Exemple de grille
-    grid = [
+    state = [
         [(5, 1, 0), (3, 2, 0), (4, 3, 0), (6, 2, 0), (3, 2, 0)],
         [(4, 3, 0), (1, 0, 0), (6, 2, 0), (6, 3, 0), (5, 0, 0)],
         [(4, 0, 0), (6, 1, 0), (6, 0, 0), (3, 3, 0), (5, 0, 0)],
         [(3, 0, 0), (1, 0, 0), (5, 1, 0), (6, 2, 0), (6, 3, 0)],
         [(2, 0, 0), (4, 2, 0), (2, 0, 0), (4, 2, 0), (3, 0, 0)],
     ]
-    draw(grid)
+    draw(state)

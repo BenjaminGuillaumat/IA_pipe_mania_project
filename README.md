@@ -6,10 +6,12 @@ sudo apt-get install python3-tk python3-pil python3-pil.imagetk
 ```
 
 # Implementation
-- [ ] Write a function that, given a board size, generate a starting game position. Make sure that the
-problem has at least one solution.
-    - [x] function created to generate a fixed 5*5 set (thanks to the solution)  
-    - [x] function created to mix the rotations of all the cells in the set
+- [ ] Écrire une fonction qui, étant donné une taille de plateau, génère une position de départ pour le jeu. Assurez-vous que le problème a au moins une solution.  
+   - [x] Fonction créée pour générer une position de départ pour le jeu : generate_problem(state)
+   - [x] Fonction créée pour générer une grille solution : generate_state_solution(rows, columns)
+   - [x] Fonction créee pour mélanger une grille solution afin de créer un état initial : _randomize_state(state)
+   - [x] Fonction créee pour mettre à jour les ouvertures de toutes les cellules d'un état : _update_openings_whole_state(state)
+   - [x] Fonction créee pour créer un tuple indiquant la profondeur de l'état et l'état lui-même : wrap_initial_state(state)
 
 2. (Optional) Write a function drawing/updating the game on the screen. You should have the neces-
 sary material to do it rather quickly.

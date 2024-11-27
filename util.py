@@ -25,8 +25,8 @@ GAUCHE = 3
 
 # Définitions de type pour une meilleure lisibilité
 
-Grid = List[List[Tuple[int, int, int]]]
-GridWrapper = Tuple[int,Grid]
+State = List[List[Tuple[int, int, int]]]
+StateWrapper = Tuple[int,State]
 Cell = Tuple[int, int, int]
 
 def get_type(cell: Cell) -> int:
@@ -45,22 +45,22 @@ def return_opening(piece: int, rotation: int, direction: int) -> int:
     """ Retourne l'état d'ouverture (1 ou 0) pour une pièce donnée """
     return PIECE_OPENINGS[piece][rotation][direction]
 
-def get_size(grid: Grid) -> tuple[int, int]:
+def get_size(state: State) -> tuple[int, int]:
     """ Retourne un tuple nb_lignes, nb_colonnes """
-    return (len(grid), len(grid[0]))
+    return (len(state), len(state[0]))
 
-def get_grid(gridwraper : GridWrapper) :
-    return gridwraper[1]
+def get_state(wrap_state : StateWrapper) :
+    return wrap_state[1]
 
-def get_grid_indice(gridwraper : GridWrapper):
-    return gridwraper[0]
+def get_state_depth(wrap_state : StateWrapper):
+    return wrap_state[0]
 
-def get_neighbors(grid, i, j) -> tuple[Cell, Cell, Cell, Cell]:
+def get_neighbors(state, i, j) -> tuple[Cell, Cell, Cell, Cell]:
     """Récupération des voisins dans l'ordre ci-après: HAUT, DROITE, BAS, GAUCHE"""
-    return grid[i - 1][j], grid[i][j + 1],  grid[i + 1][j], grid[i][j - 1]
+    return state[i - 1][j], state[i][j + 1],  state[i + 1][j], state[i][j - 1]
 
 
-def get_virtual_neighbor(grid, i: int, j: int, direction: int, size) -> Cell:
+def get_virtual_neighbor(state, i: int, j: int, direction: int, size) -> Cell:
     """Retourne la cellule voisine (réelle ou virtuelle) pour une direction donnée."""
     rows, cols = size
     # Coordonnées des voisins pour chaque direction
@@ -82,37 +82,33 @@ def get_virtual_neighbor(grid, i: int, j: int, direction: int, size) -> Cell:
     if direction == DROITE and j == cols - 1: # On gère le bord de gauche ET la sortie d'eau
         return (8, 0, 0) if i == rows - 1 else (0, 0, 0)
 
-    return grid[ni][nj] #retourne la cellule normale si elle existe
+    return state[ni][nj] #retourne la cellule normale si elle existe
 
 
-def _update_openings_whole_grid(grid: Grid) -> Grid:
+def _update_openings_whole_state(state: State) -> State:
     """ Met à jour le nombre d'ouvertures de chaque cellule de la grille en considérant des bords implicites """
 
-    updated_grid = [row[:] for row in grid]  # Copie de la grille
-    size = get_size(grid)
+    updated_state = [row[:] for row in state]  # Copie de la grille
+    size = get_size(state)
 
-    for i in range(len(grid)):
-        for j in range(len(grid[0])):
-            cell = grid[i][j]
+    for i in range(len(state)):
+        for j in range(len(state[0])):
+            cell = state[i][j]
             piece = get_type(cell)
             rotation = get_rotation(cell)
 
             openings_current_cell = [
-                return_opening(piece, rotation, 0),  # Haut
-                return_opening(piece, rotation, 1),  # Droite
-                return_opening(piece, rotation, 2),  # Bas
-                return_opening(piece, rotation, 3)  # Gauche
+                return_opening(piece, rotation, HAUT),  # Haut
+                return_opening(piece, rotation, DROITE),  # Droite
+                return_opening(piece, rotation, BAS),  # Bas
+                return_opening(piece, rotation, GAUCHE)  # Gauche
             ]
 
-            # adjacent_cells = [
-            #     get_virtual_neighbor(grid,i, j, direction) for direction in range(NB_DIRECTION)
-            # ]
-
             adjacent_cells = [
-                get_virtual_neighbor(grid, i, j, 0, size),
-                get_virtual_neighbor(grid, i, j, 1, size),
-                get_virtual_neighbor(grid, i, j, 2, size),
-                get_virtual_neighbor(grid, i, j, 3, size)
+                get_virtual_neighbor(state, i, j, HAUT, size),
+                get_virtual_neighbor(state, i, j, DROITE, size),
+                get_virtual_neighbor(state, i, j, BAS, size),
+                get_virtual_neighbor(state, i, j, GAUCHE, size)
             ]
 
             openings = sum(
@@ -124,26 +120,26 @@ def _update_openings_whole_grid(grid: Grid) -> Grid:
                 for direction in range(NB_DIRECTION)
             )
 
-            updated_grid[i][j] = (piece, rotation, openings)
+            updated_state[i][j] = (piece, rotation, openings)
 
-    return updated_grid
+    return updated_state
 
-def _update_openings(grid: Grid,i,j) -> Grid:
+def _update_openings(state: State, i, j) -> State:
     """ Met à jour le nombre d'ouvertures de chaque cellule de la grille en considérant des bords implicites """
-    size = get_size(grid)
+    size = get_size(state)
 
-    updated_grid = [row[:] for row in grid]  # Copie de la grille
+    updated_state = [row[:] for row in state]  # Copie de la grille
 
-    updated_grid_size = get_size(updated_grid)
+    updated_state_size = get_size(updated_state)
 
     test = ((i,j),(i-1,j),(i,j+1),(i+1,j),(i,j-1))
 
     for (indice_ligne,indice_column) in test:
 
-        if (0 <= indice_ligne < updated_grid_size[0]) and (
-                0 <= indice_column < updated_grid_size[1]):
+        if (0 <= indice_ligne < updated_state_size[0]) and (
+                0 <= indice_column < updated_state_size[1]):
 
-            cell = updated_grid[indice_ligne][indice_column]
+            cell = updated_state[indice_ligne][indice_column]
             piece = get_type(cell)
             rotation = get_rotation(cell)
 
@@ -156,10 +152,10 @@ def _update_openings(grid: Grid,i,j) -> Grid:
             ]
 
             adjacent_cells = [
-                get_virtual_neighbor(grid,indice_ligne, indice_column, 0, size),
-                get_virtual_neighbor(grid, indice_ligne, indice_column, 1, size),
-                get_virtual_neighbor(grid, indice_ligne, indice_column, 2, size),
-                get_virtual_neighbor(grid, indice_ligne, indice_column, 3, size)
+                get_virtual_neighbor(state, indice_ligne, indice_column, 0, size),
+                get_virtual_neighbor(state, indice_ligne, indice_column, 1, size),
+                get_virtual_neighbor(state, indice_ligne, indice_column, 2, size),
+                get_virtual_neighbor(state, indice_ligne, indice_column, 3, size)
             ]
 
             openings = sum(
@@ -171,6 +167,6 @@ def _update_openings(grid: Grid,i,j) -> Grid:
                 for direction in range(NB_DIRECTION)
             )
 
-            updated_grid[indice_ligne][indice_column] = (piece, rotation, openings)
+            updated_state[indice_ligne][indice_column] = (piece, rotation, openings)
 
-    return updated_grid
+    return updated_state

@@ -1,50 +1,42 @@
 import random
 from drawing import draw
 from Solver_Naive import solver
-from resolve import transformations, _is_terminal_state, our_solver
-from generate import generate_problem, wrap_initial_grid, show_grid
-from util import get_grid
+from resolve import transformations, _is_terminal_state, our_solver, _is_terminal_state_wrap
+from generate import generate_problem, wrap_initial_state, show_state
+from util import get_state
 import time
 
 
+# for i in range(10000):
+#     random.seed(i)
+#     print(i)
+#     wrap_state = generate_problem(2, 2)
+#     state = get_state(wrap_state)
+#     solution = our_solver(wrap_initial_state(state))
+#     # draw(solution)
 
-random.seed(18) # se résout instant en 12x12
-# random.seed(1) # boucle infiniment en 12x12
+random.seed(493)
+wrap_state = generate_problem(4, 4)
+state = get_state(wrap_state)
 
-# initial_grid = [
-#     [(5, 1, 0), (3, 2, 0), (2, 0, 0)],
-#     [(4, 3, 0), (6, 3, 0), (2, 0, 0)],
-#     [(2, 0, 0), (3, 0, 0), (5, 1, 0)]
-# ]
-
-# initial_grid = [[(5, 0, 3), (5, 0, 3)]]
-
+show_state(state)
+draw(state)
+# solution = our_solver(wrap_initial_state(state))
+l = solver(transformations, _is_terminal_state_wrap, wrap_state)
+print(l)
+draw(l[-1][-1][1][1])
 
 
-# initial_grid = [
-#     [(5, 0, 4), (3, 2, 1)],
-#     [(2, 0, 2), (3, 3, 2)]
-# ]
+# start = time.time()
 #
-# draw(initial_grid)
+#
+#
+# end = time.time()
+# length = end - start
+#
+# print("It took", length, "seconds!")
 
 
-wrap_grid = generate_problem(12,12)
-grid = get_grid(wrap_grid)
-draw(grid)
-
-start = time.time()
-
-solution = our_solver(wrap_initial_grid(grid))
-
-end = time.time()
-length = end - start
-
-print("It took", length, "seconds!")
-
-
-draw(solution)
-
-# l = solver(transformations, _is_terminal_state, initial_grid)
+# l = solver(transformations, _is_terminal_state, initial_state)
 # print(l)
 # print(len(l))
