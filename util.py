@@ -13,6 +13,15 @@ PIECE_OPENINGS = {
     8: [[0, 0, 0, 1]],  # Sortie
 }
 
+ROTATION_POSSIBLE = {
+    2: [[0], [0], [0], [0], [0], [0], [0], [0]],
+    3: [[1, 2], [2, 3], [0, 3], [0, 1], [2], [2], [0], [0]],
+    4: [[0, 1, 3], [0, 1, 2], [1, 2, 3], [0, 2, 3], [1], [0, 1], [2, 3], [3]],
+    5: [[1, 3], [0, 2], [1, 3], [0, 2], [1, 3], None, None, [1, 3]],
+    6: [[2], [3], [0], [1], [2], None, None, [0]]
+}
+
+
 NB_PIECE = 6
 NB_ROTATION = 4
 
@@ -22,6 +31,10 @@ HAUT = 0
 DROITE = 1
 BAS = 2
 GAUCHE = 3
+COIN_HAUT_GAUCHE = 4
+COIN_HAUT_DROITE = 5
+COIN_BAS_GAUCHE = 6
+COIN_BAS_DROITE = 7
 
 # Définitions de type pour une meilleure lisibilité
 
