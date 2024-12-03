@@ -1,16 +1,19 @@
 import random
+
+from resolve import _update_openings_whole_state
 from util import BAS, DROITE, GAUCHE, HAUT, NB_DIRECTION, NB_PIECE, NB_ROTATION, State, \
     Cell, \
     get_openings, get_rotation, get_type, return_opening, StateWrapper, \
-    get_virtual_neighbor, get_size, _update_openings_whole_state
-from drawing import draw
+    get_virtual_neighbor, get_size
 
-def show_state(state: State) -> None:
+
+def show_state(state) -> None:
     """ Affiche la grille dans le terminal """
     for row in state:
         print(row)
     print("\n")
-    
+
+
 def generate_state_manually() -> State:
     """ Retourne une grille d'un problème écrit à la main """
 
@@ -34,9 +37,11 @@ def generate_state_manually() -> State:
         [(2, 1, 0), (4, 3, 0), (2, 1, 0), (4, 3, 0), (3, 1, 0)],
     ]
 
+
 def _generate_random_rotation(cell: Cell) -> Cell:
     """ Modifie la rotation d'une cellule aléatoirement """
     return (get_type(cell), random.randint(0, 3), get_openings(cell))
+
 
 def _randomize_state(state: State) -> State:
     """ Applique une rotation aléatoire à toutes les cellules """
@@ -102,8 +107,10 @@ def generate_state_solution(rows: int, columns: int) -> State:
 
     return state
 
+
 def wrap_initial_state(state: State) -> StateWrapper:
     return (0, state)
+
 
 def generate_problem(rows: int, columns: int) -> StateWrapper:
     state = generate_state_solution(rows, columns)
