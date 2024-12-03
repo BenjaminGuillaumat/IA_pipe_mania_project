@@ -109,7 +109,7 @@ def generate_state_solution(rows: int, columns: int) -> State:
 
 
 def wrap_initial_state(state: State) -> StateWrapper:
-    return (0, state)
+    return 0, state
 
 
 def generate_problem(rows: int, columns: int) -> StateWrapper:
