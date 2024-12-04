@@ -1,3 +1,4 @@
+import copy
 import random
 from typing import TypeVar, Callable, Tuple, List, Optional
 
@@ -40,8 +41,10 @@ def pruning_solver_80_percent(wrap_state: StateWrapper) -> State:
     """ Solveur utilisant un élagage qui permet de fixer rapidement environ 80% des pièces de la grille.
     Les 20% restants utilise une méthode de recherche """
     state = get_state(wrap_state)
+    test_tentatives = []
     nb_l, nb_col = get_size(state)
     boolean_grid = create_boolean_grid(state)
+    copy_boolean_grid = None
     n = 0
     tentative = None
     # while not (new_is_terminal_state(boolean_grid) or _is_terminal_state(state)):
@@ -59,20 +62,27 @@ def pruning_solver_80_percent(wrap_state: StateWrapper) -> State:
 
                     # print(possible_rotation)
 
-                    if len(possible_rotation) == 1:
+                    if len(possible_rotation) == 1: # Si on sait la rotation a mettre , on fixe la piece
                         state[i][j] = (piece_type, possible_rotation[0], 0)
                         boolean_grid[i][j] = True
                         n = 0
                     else:
-                        if n == 5:
-                            state[i][j] = (piece_type, random.choice(possible_rotation), 0)
-                            boolean_grid[i][j] = True
-                            tentative = (i, j)
-                            n = 0
+                        if n == 5: # si ca fais plus de 5 fois que rien de change, on fait une tentative
+                            if (i,j) not in test_tentatives :
+                                copy_boolean_grid = copy.deepcopy(boolean_grid)
+                                pop = possible_rotation.pop(0)
+                                tentative = (i, j, possible_rotation)
+                                state[i][j] = (piece_type, pop, 0)
+                                boolean_grid[i][j] = True
+                                test_tentatives.append((i,j))
+                                n = 0
 
                         else:
-                            if len(possible_rotation) == 0:
-                                state[i][j] = (piece_type, random.choice(possible_rotation), 0)
+                            if len(possible_rotation) == 0: # Quand on remarque que on a mal fixé notre tentative
+                                boolean_grid = copy_boolean_grid
+                                n = 0
+                                break
+
                             state[i][j] = (piece_type, random.choice(possible_rotation), 0)
                             # TODO : Vérifier si len est null alors on à pris une mauvaise rotation donc faut tester
                             #  avec une autre rotation de la meme piece jusqu'à avoir la bonne rotation
