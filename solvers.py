@@ -84,12 +84,7 @@ def pruning_solver_80_percent(wrap_state: StateWrapper) -> State:
                                 break
 
                             state[i][j] = (piece_type, random.choice(possible_rotation), 0)
-                            # TODO : Vérifier si len est null alors on à pris une mauvaise rotation donc faut tester
-                            #  avec une autre rotation de la meme piece jusqu'à avoir la bonne rotation
         n = n + 1
-
-        # show_state(boolean_grid)
-        # draw(state)
 
     return state
 
