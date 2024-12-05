@@ -5,7 +5,7 @@ import time
 from drawing import draw
 from generate import generate_problem, wrap_initial_state, show_state
 from resolve import transformations, _is_terminal_state_wrap
-from solvers import backtracking_solver, heuristic_openings_with_pruning_solver, heuristic_openings_solver
+from solvers import backtracking_solver, simple_edge_solveur
 from solvers import pruning_solver_80_percent
 from util import get_state
 
@@ -17,30 +17,29 @@ def main():
         type=str,
         choices=[
             "backtracking_solver",
-            "heuristic_openings_with_pruning_solver",
-            "heuristic_openings_solver",
+            "simple_edge_solveur",
             "pruning_solver_80_percent"
         ],
         default="pruning_solver_80_percent",
         help="Le solveur à utiliser. Options : 'backtracking_solver', "
-             "'heuristic_openings_with_pruning_solver', 'heuristic_openings_solver', 'pruning_solver_80_percent'."
+             "'simple_edge_solveur', 'pruning_solver_80_percent'."
     )
     parser.add_argument(
         "-r", "--rows",
         type=int,
-        default=10,
+        default=100,
         help="Nombre de lignes du problème (par défaut : 30)"
     )
     parser.add_argument(
         "-c", "--cols",
         type=int,
-        default=10,
+        default=100,
         help="Nombre de colonnes du problème (par défaut : 30)"
     )
     parser.add_argument(
         "--seed",
         type=int,
-        default=125,
+        default=0,
         help="Seed pour le générateur aléatoire (par défaut : 125)"
     )
 
@@ -54,15 +53,14 @@ def main():
 
     # Affichage de l'état initial
     print("État initial du problème généré :")
-    show_state(state)
-    draw(state)
+    # show_state(state)
+    # draw(state)
 
     print(f"Résolution avec le solveur : {args.solver}")
     solveurs = {
         "backtracking_solver": lambda ws: backtracking_solver(transformations, _is_terminal_state_wrap, ws),
         "pruning_solver_80_percent": pruning_solver_80_percent,
-        "heuristic_openings_with_pruning_solver": heuristic_openings_with_pruning_solver,
-        "heuristic_openings_solver": heuristic_openings_solver,
+        "simple_edge_solveur": simple_edge_solveur,
     }
 
     solver_function = solveurs.get(args.solver)
@@ -80,8 +78,8 @@ def main():
 
 
     # Affichage de la solution
-    print(f"Solution trouvée : {solution}, {len(solution)}")
-    draw(solution)
+    # print(f"Solution trouvée : {solution}, {len(solution)}")
+    # draw(solution)
 
 
 if __name__ == "__main__":

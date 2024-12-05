@@ -39,19 +39,17 @@ def backtracking_solver(transformations: Callable[[State], List[Transition]],
 
 def pruning_solver_80_percent(wrap_state: StateWrapper) -> State:
     """ Solveur utilisant un élagage qui permet de fixer rapidement environ 80% des pièces de la grille.
-    Les 20% restants utilise une méthode de recherche """
+    Les 20% restants utilise une méthode de recherche basé sur des tentatives """
     state = get_state(wrap_state)
     test_tentatives = []
     nb_l, nb_col = get_size(state)
     boolean_grid = create_boolean_grid(state)
-    copy_boolean_grid = None
-    n = 0
-    tentative = None
-    # while not (new_is_terminal_state(boolean_grid) or _is_terminal_state(state)):
+    copy_boolean_grid = None  # Sauvegarde de boolean_grid afin de revenir à cet état si on s'est trompé dans notre tentative
+    tries = 0
     while not (all_true_boolean_grid(boolean_grid)):
         for i in range(nb_l):
             for j in range(nb_col):
-                if boolean_grid[i][j] == False:
+                if boolean_grid[i][j] == False:  # On regarde que les cellules non encore fixées
 
                     current_cell = state[i][j]
                     piece_type = get_type(current_cell)
@@ -60,265 +58,34 @@ def pruning_solver_80_percent(wrap_state: StateWrapper) -> State:
                     possible_rotation = list_possible_rotation(nb_l, nb_col, state, i, j, piece_type,
                                                                list_safe_adjacente_cell)
 
-                    # print(possible_rotation)
-
-                    if len(possible_rotation) == 1: # Si on sait la rotation a mettre , on fixe la piece
+                    if len(possible_rotation) == 1:  # Si il n'y à qu'une rotation possible alors on fixe la pièce
                         state[i][j] = (piece_type, possible_rotation[0], 0)
                         boolean_grid[i][j] = True
-                        n = 0
+                        tries = 0
                     else:
-                        if n == 5: # si ca fais plus de 5 fois que rien de change, on fait une tentative
-                            if (i,j) not in test_tentatives :
-                                copy_boolean_grid = copy.deepcopy(boolean_grid)
+                        if tries == 5:  # Si cela fait plus de 5 fois qu'on parcours la grille sans changement, alors on fait une tentative
+                            if (i, j) not in test_tentatives:
+                                copy_boolean_grid = copy.deepcopy(boolean_grid) # On sauvegarde la boolean_grid avant de faire des changements
                                 pop = possible_rotation.pop(0)
-                                tentative = (i, j, possible_rotation)
-                                state[i][j] = (piece_type, pop, 0)
+                                state[i][j] = (piece_type, pop, 0) # On met une pièce non fixée dans une rotation parmi les rotations possibles
                                 boolean_grid[i][j] = True
                                 test_tentatives.append((i,j))
-                                n = 0
+                                tries = 0
 
                         else:
-                            if len(possible_rotation) == 0: # Quand on remarque que on a mal fixé notre tentative
+                            if len(possible_rotation) == 0: # Quand on se rend compte que ce n'étais pas la bonne solution, on va tester avec une autre rotation ou une autre pièce
                                 boolean_grid = copy_boolean_grid
-                                n = 0
+                                tries = 0
                                 break
 
-                            state[i][j] = (piece_type, random.choice(possible_rotation), 0)
-        n = n + 1
+        tries += 1
 
     return state
 
 
-########## SOLVEUR HEURISTIQUE OUVERTURES DES PIECES + ELAGAGE EN FIXANT CERTAINES PIECES TRIVIALES  ##########
+### Simple Edge Solveur ###
 
-def heuristic_openings_with_pruning_solver(wrap_state: StateWrapper):
-    """ Solveur utilisant l'heuristique du nombre d'ouverture des pièces et élagage fixant certaines pièces triviales"""
-    state = get_state(wrap_state)
-    positions_to_process = create_positions_to_process(state)
-    rotations = {0, 1, 2, 3}
-    nb_l, nb_col = get_size(state)
-    while not _is_terminal_state(state):
-        for i in range(nb_l):
-            for j in range(nb_col):
-                if (i, j) in positions_to_process:
-                    cell = state[i][j]
-                    type2 = get_type(cell)
-                    opening = get_openings(cell)
-                    rotation = get_rotation(cell)
-
-                    # Mettre l'entrée et la sortie à jour
-
-                    if (i, j) == (0, 0):
-                        good_rotation = possible_rotations_edge(type2, COIN_HAUT_GAUCHE)
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        positions_to_process.remove((i, j))
-                        continue
-
-                    elif i == nb_l - 1 and j == nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, COIN_BAS_DROITE)
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        positions_to_process.remove((i, j))
-                        continue
-
-                    elif i == 0 and j == nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, COIN_HAUT_DROITE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == nb_l - 1 and j == 0:
-                        good_rotation = possible_rotations_edge(type2, COIN_BAS_GAUCHE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == 0 and j != 0 and j != nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, HAUT)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif j == nb_col - 1 and i != 0 and i != nb_l - 1:
-                        good_rotation = possible_rotations_edge(type2, DROITE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == nb_l - 1 and j != 0 and j != nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, BAS)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif j == 0 and i != 0 and i != nb_l - 1:
-                        good_rotation = possible_rotations_edge(type2, GAUCHE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    min = (opening, rotation)
-                    for r in (rotations - {rotation}):
-                        state[i][j] = (type2, r, opening)
-                        state = _update_openings(state, i, j)
-                        new_opening = get_openings(state[i][j])
-                        if new_opening <= min[0]:
-                            min = (new_opening, r)
-
-                    #     positions_to_process.remove((i,j))
-
-                    state[i][j] = (get_type(cell), min[1], min[0])
-                    state = _update_openings(state, i, j)
-            # draw(state)
-    return state
-
-
-######## SOLVER AVEC ELAGAGE ########
-
-def heuristic_openings_solver(wrap_state: StateWrapper) -> State:
-    # se concentre sur la minimisation des ouvertures pour chaque pièce en utilisant une heuristique, sans élagage supplémentaire
-    state = get_state(wrap_state)
-    positions_to_process = create_positions_to_process(state)
-    rotations = {0, 1, 2, 3}
-    nb_l, nb_col = get_size(state)
-    while not _is_terminal_state(state):
-        for i in range(nb_l):
-            for j in range(nb_col):
-                if (i, j) in positions_to_process:
-                    cell = state[i][j]
-                    type2 = get_type(cell)
-                    opening = get_openings(cell)
-                    rotation = get_rotation(cell)
-
-                    min = (opening, rotation)
-                    for r in (rotations - {rotation}):
-                        type1 = get_type(cell)
-                        state[i][j] = (type1, r, opening)
-                        state = _update_openings(state, i, j)
-                        new_opening = get_openings(state[i][j])
-                        if new_opening <= min[0]:
-                            min = (new_opening, r)
-
-                    #     positions_to_process.remove((i,j))
-
-                    state[i][j] = (get_type(cell), min[1], min[0])
-                    state = _update_openings(state, i, j)
-    return state
-
-
-### SOLVEUR TEST 1 ###
-
-def simple_edge_solver(wrap_state: StateWrapper):
-    # approche simple pour gérer les bords et les coins, sans vérifier explicitement si les ouvertures des cellules sont complètement résolues avant de les retirer.
-    state = get_state(wrap_state)
-    positions_to_process = create_positions_to_process(state)
-    rotations = {0, 1, 2, 3}
-    nb_l, nb_col = get_size(state)
-    while not _is_terminal_state(state):
-        for i in range(nb_l):
-            for j in range(nb_col):
-                if (i, j) in positions_to_process:
-                    cell = state[i][j]
-                    type2 = get_type(cell)
-                    opening = get_openings(cell)
-                    rotation = get_rotation(cell)
-
-                    # Mettre l'entrée et la sortie à jour
-
-                    if (i, j) == (0, 0):
-                        good_rotation = possible_rotations_edge(type2, COIN_HAUT_GAUCHE)
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        positions_to_process.remove((i, j))
-                        continue
-
-                    elif i == nb_l - 1 and j == nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, COIN_BAS_DROITE)
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        positions_to_process.remove((i, j))
-                        continue
-
-                    elif i == 0 and j == nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, COIN_HAUT_DROITE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == nb_l - 1 and j == 0:
-                        good_rotation = possible_rotations_edge(type2, COIN_BAS_GAUCHE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == 0 and j != 0 and j != nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, HAUT)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif j == nb_col - 1 and i != 0 and i != nb_l - 1:
-                        good_rotation = possible_rotations_edge(type2, DROITE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif i == nb_l - 1 and j != 0 and j != nb_col - 1:
-                        good_rotation = possible_rotations_edge(type2, BAS)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    elif j == 0 and i != 0 and i != nb_l - 1:
-                        good_rotation = possible_rotations_edge(type2, GAUCHE)
-                        if len(good_rotation) == 1:
-                            positions_to_process.remove((i, j))
-                        state[i][j] = (type2, good_rotation[random.randint(0, len(good_rotation) - 1)], 0)
-                        state = _update_openings(state, i, j)
-                        continue
-
-                    min = (opening, rotation)
-                    for r in (rotations - {rotation}):
-                        state[i][j] = (type2, r, opening)
-                        state = _update_openings(state, i, j)
-                        new_opening = get_openings(state[i][j])
-                        if new_opening <= min[0]:
-                            min = (new_opening, r)
-
-                    #     positions_to_process.remove((i,j))
-
-                    state[i][j] = (get_type(cell), min[1], min[0])
-                    state = _update_openings(state, i, j)
-            # draw(state)
-    return state
-
-
-### SOLVEUR TEST 2 ###
-
-def refined_edge_solver(wrap_state: StateWrapper):
+def simple_edge_solveur(wrap_state: StateWrapper):
     # affine la gestion des bords et des coins en ajoutant une vérification pour s'assurer que les cellules sont entièrement résolues (avec zéro ouverture) avant de les retirer.
     state = get_state(wrap_state)
     positions_to_process = create_positions_to_process(state)
@@ -418,37 +185,4 @@ def refined_edge_solver(wrap_state: StateWrapper):
                     state[i][j] = (get_type(cell), min[1], min[0])
                     state = _update_openings(state, i, j)
             # draw(state)
-    return state
-
-
-### SOLVER DE BASE FONCTIONNEL
-
-def basic_rotation_optimization_solver(wrap_state: StateWrapper):
-    # solveur basique qui applique des rotations pour minimiser les ouvertures sans heuristiques
-    state = get_state(wrap_state)
-    positions_to_process = create_positions_to_process(state)
-    rotations = {0, 1, 2, 3}
-    nb_l, nb_col = get_size(state)
-    while not _is_terminal_state(state):
-        for i in range(nb_l):
-            for j in range(nb_col):
-                if (i, j) in positions_to_process:
-                    cell = state[i][j]
-                    type2 = get_type(cell)
-                    opening = get_openings(cell)
-                    rotation = get_rotation(cell)
-
-                    min = (opening, rotation)
-                    for r in (rotations - {rotation}):
-                        type1 = get_type(cell)
-                        state[i][j] = (type1, r, opening)
-                        state = _update_openings(state, i, j)
-                        new_opening = get_openings(state[i][j])
-                        if new_opening <= min[0]:
-                            min = (new_opening, r)
-
-                    #     positions_to_process.remove((i,j))
-
-                    state[i][j] = (get_type(cell), min[1], min[0])
-                    state = _update_openings(state, i, j)
     return state
