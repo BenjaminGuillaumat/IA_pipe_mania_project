@@ -205,7 +205,7 @@ def safe_adjacente_cell(i: int ,j: int, boolean_grid: Grid, nb_l: int, nb_col: i
     return res
 
 
-def return_opening_new(nb_l: int, nb_col: int, state: State, i: int, j: int, piece_type: int, rotation: int, list_safe_adjacente_cell: list) -> int:
+def return_opening_according_secure_cells(nb_l: int, nb_col: int, state: State, i: int, j: int, piece_type: int, rotation: int, list_safe_adjacente_cell: list) -> int:
     """ Retourne le nombre d'ouverture d'une pièce selon les cellules adjacentes sécurisées """
 
     openings_current_cell = [
@@ -238,7 +238,7 @@ def list_possible_rotation(nb_l: int, nb_col: int, state: State, i: int, j: int,
     """ Retourne un liste contenant les rotations possibles d'une pièce en fonction des cellules fixées adjacentes """
     openings = []
     for rotation in range(NB_ROTATION_PIECE[piece_type]):
-        openings.append(return_opening_new(nb_l,nb_col,state,i,j, piece_type, rotation, list_safe_adjacente_cell))
+        openings.append(return_opening_according_secure_cells(nb_l, nb_col, state, i, j, piece_type, rotation, list_safe_adjacente_cell))
     possible_rotation = []
     for i in range(NB_ROTATION_PIECE[piece_type]):
         if openings[i] == 0:
